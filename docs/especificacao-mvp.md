@@ -25,4 +25,6 @@ Cadastro de usuários/projetos/repos/vínculos; associação GitHub-Telegram ver
 Deny-by-default; revalidar autorização ao consultar/enviar; não confiar em IDs de projeto do cliente; nunca declarar merge liberado com dados incompletos; não armazenar diffs/código/comentários/logs CI; segredos fora do Git; avisos privados por padrão e grupos apenas autorizados.
 
 ## Pendências de validação antes de produção
+Decisões, defaults conservadores e status de aprovação ficam em [decisoes.md](decisoes.md).
+
 Confirmar repositórios piloto e permissões da App; políticas reais de review/check/merge e limites da REST API; responsável pelo merge; SLAs/dias úteis/fuso; matriz administrativa; processo de cadastro e revogação; bot/grupos e privacidade; capacidade n8n; infraestrutura, backups, retenção e orçamento.
