@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Options } from 'pino-http';
-import { Environment } from '../config/environment.enum.js';
-import type { LogLevel } from '../config/log-level.js';
+import { Environment } from '@/config/environment.enum.js';
+import type { LogLevel } from '@/config/log-level.js';
 
 export const REQUEST_ID_HEADER = 'x-request-id';
 

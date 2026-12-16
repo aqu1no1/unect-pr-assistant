@@ -8,7 +8,7 @@ Acompanha Pull Requests de repositórios autorizados, identifica quem precisa ag
 
 | Camada | Tecnologia |
 |---|---|
-| Aplicação | NestJS 12, TypeScript (ESM), Node.js 24 |
+| Aplicação | NestJS 12, TypeScript (ESM) compilado com SWC, Node.js 24 |
 | Banco | PostgreSQL 17 + TypeORM |
 | Filas | Redis 8 + BullMQ |
 | Integrações | GitHub App (REST/Octokit, somente leitura), n8n → Telegram |
@@ -77,6 +77,15 @@ src/
 test/                testes e2e
 docs/                especificação e decisões
 ```
+
+### Imports
+
+- Entre módulos, use o alias `@/` apontando para `src/`: `import { Environment } from '@/config/environment.enum.js';`.
+- Dentro do mesmo módulo (mesma pasta ou subpastas), use caminho relativo: `import { HealthController } from './health.controller.js';`.
+- Nunca use `../` para sair da pasta: troque por `@/`.
+- Como o projeto é ESM, o import termina em `.js` mesmo apontando para um arquivo `.ts`.
+
+O alias é declarado em `paths` no `tsconfig.json`. O build usa o SWC do Nest (`nest-cli.json`, com typecheck do `tsc`), que reescreve `@/` para caminhos relativos no `dist`, inclusive em `pnpm start:dev`. O Vitest resolve o alias pelo `resolve.tsconfigPaths`.
 
 ## Imagem Docker
 

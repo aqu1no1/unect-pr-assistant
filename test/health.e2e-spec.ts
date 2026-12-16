@@ -1,9 +1,9 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
-import { REQUEST_ID_HEADER } from '../src/logger/pino-options.js';
+import { AppModule } from '@/app.module.js';
+import { configureApp } from '@/app.setup.js';
+import { REQUEST_ID_HEADER } from '@/logger/pino-options.js';
 
 describe('Health (e2e)', () => {
 	let app: NestExpressApplication;

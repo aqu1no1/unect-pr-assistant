@@ -21,7 +21,10 @@
 		"noImplicitOverride": true,
 		"noFallthroughCasesInSwitch": true,
 		"forceConsistentCasingInFileNames": true,
-		"types": ["vitest/globals", "node"]
+		"types": ["vitest/globals", "node"],
+		"paths": {
+			"@/*": ["./src/*"]
+		}
 	},
 	"include": ["src", "test", "vitest.config.ts", "vitest.config.e2e.ts"]
 }

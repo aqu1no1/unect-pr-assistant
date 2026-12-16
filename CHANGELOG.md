@@ -17,5 +17,6 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Docker Compose de desenvolvimento com PostgreSQL e Redis expostos só em `127.0.0.1`. (#3)
 - Imagem Docker multi-stage com cache de dependências que sobrevive a bump de versão, só dependências de produção, sem npm, npx ou corepack, rodando como usuário sem privilégios e com healthcheck. (#3)
 - Lint com oxlint e formatação com oxfmt. (#3)
+- Alias de import `@/` para `src/`, com build pelo SWC do Nest e typecheck do `tsc`. (#3)
 - CI com lint, formatação, typecheck, testes unitários e e2e, build, Gitleaks, Trivy e verificação de changelog, com cache de camadas Docker compartilhado com o release. (#3)
 - Workflow de release manual que valida versão e changelog, publica a imagem no GHCR e cria o GitHub Release. (#3)

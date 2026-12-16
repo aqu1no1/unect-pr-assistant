@@ -16,7 +16,7 @@ COPY package.json ./
 RUN node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.version;fs.writeFileSync('/manifest.json',JSON.stringify(p,null,2))"
 
 FROM pnpm AS store
-COPY pnpm-lock.yaml ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch --frozen-lockfile && rm -rf node_modules
 
 FROM store AS prod-deps

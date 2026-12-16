@@ -2,7 +2,7 @@ import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
 import { Writable } from 'node:stream';
 import { pino } from 'pino';
-import { Environment } from '../config/environment.enum.js';
+import { Environment } from '@/config/environment.enum.js';
 import { buildPinoHttpOptions, REQUEST_ID_HEADER, resolveRequestId } from './pino-options.js';
 
 function captureLogs(): { stream: Writable; lines: string[] } {
