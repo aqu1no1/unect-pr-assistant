@@ -15,6 +15,6 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Logs estruturados com Pino, request id por requisição e mascaramento de headers e campos sensíveis. (#3)
 - Endpoint `GET /health` e prefixo `/api` para as demais rotas. (#3)
 - Docker Compose de desenvolvimento com PostgreSQL e Redis expostos só em `127.0.0.1`. (#3)
-- Imagem Docker multi-stage rodando como usuário sem privilégios, com healthcheck. (#3)
+- Imagem Docker multi-stage rodando como usuário sem privilégios, com healthcheck e sem npm, npx ou corepack no runtime. (#3)
 - CI com lint, formatação, typecheck, testes unitários e e2e, build, Gitleaks, Trivy e verificação de changelog. (#3)
 - Workflow de release manual que valida versão e changelog, publica a imagem no GHCR e cria o GitHub Release. (#3)
