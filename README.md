@@ -12,7 +12,7 @@ Acompanha Pull Requests de repositórios autorizados, identifica quem precisa ag
 | Banco | PostgreSQL 17 + TypeORM |
 | Filas | Redis 8 + BullMQ |
 | Integrações | GitHub App (REST/Octokit, somente leitura), n8n → Telegram |
-| Qualidade | oxlint, Prettier, Vitest, Supertest |
+| Qualidade | oxlint (lint), oxfmt (formatação), Vitest, Supertest |
 | Entrega | Docker, GitHub Actions, GHCR |
 
 ## Pré-requisitos
@@ -59,7 +59,7 @@ A aplicação valida as variáveis no boot e não sobe se alguma obrigatória es
 | `pnpm build` | Compila para `dist/` |
 | `pnpm start:prod` | Roda o build compilado |
 | `pnpm lint` | oxlint com regras type-aware |
-| `pnpm format` / `pnpm format:check` | Formata / verifica a formatação |
+| `pnpm format` / `pnpm format:check` | oxfmt: formata / verifica a formatação |
 | `pnpm typecheck` | Checagem de tipos sem emitir arquivos |
 | `pnpm test` / `pnpm test:cov` | Testes unitários (`src/**/*.spec.ts`) |
 | `pnpm test:e2e` | Testes e2e (`test/**/*.e2e-spec.ts`) |
@@ -76,6 +76,28 @@ src/
   health/            GET /health
 test/                testes e2e
 docs/                especificação e decisões
+```
+
+## Imagem Docker
+
+O `Dockerfile` é organizado para que o deploy reaproveite o máximo de cache:
+
+| Estágio | Depende de | Muda quando |
+|---|---|---|
+| `pnpm` | `PNPM_VERSION` | a versão do pnpm muda |
+| `store` | `pnpm-lock.yaml` | alguma dependência muda |
+| `manifest` | `package.json` sem o campo `version` | scripts ou dependências mudam (bump de versão não invalida) |
+| `prod-deps` / `build` | `store` + `manifest` (em paralelo) / + `src` | dependências / código |
+| `runtime` | `node_modules` de produção + `dist` | código ou dependências de produção |
+
+- Deploy que muda só código ou só a versão reaproveita as dependências e leva poucos segundos.
+- A imagem final tem só `node`, as dependências de produção e o `dist`; sem npm, npx, corepack ou pnpm, rodando como `node`.
+- No CI e no release, o build usa o cache de camadas do GitHub Actions (`scope=image`), então o release reaproveita o que o CI da `main` já construiu.
+- `ARG PNPM_VERSION` precisa ser igual ao `packageManager` do `package.json`; o CI confere.
+
+```bash
+docker build -t unect-pr-assistant .
+docker run --rm -p 127.0.0.1:3000:3000 unect-pr-assistant
 ```
 
 ## Fluxo de trabalho
