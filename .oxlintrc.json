@@ -1,0 +1,38 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "warn"
+	},
+	"env": {
+		"node": true
+	},
+	"rules": {
+		"typescript/no-explicit-any": "error",
+		"typescript/no-floating-promises": "error",
+		"typescript/no-misused-promises": "error",
+		"typescript/await-thenable": "error",
+		"no-console": "error",
+		"no-unused-vars": [
+			"error",
+			{
+				"argsIgnorePattern": "^_"
+			}
+		],
+		"typescript/no-extraneous-class": [
+			"error",
+			{
+				"allowWithDecorator": true
+			}
+		],
+		"typescript/no-unsafe-class-instance-assignment": "off",
+		"import/no-unassigned-import": [
+			"error",
+			{
+				"allow": ["reflect-metadata"]
+			}
+		]
+	},
+	"ignorePatterns": ["dist", "coverage", "node_modules"]
+}
