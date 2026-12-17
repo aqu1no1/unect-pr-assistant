@@ -1,0 +1,37 @@
+{
+	"url": "https://api.github.com/repos/acme/api/pulls/8",
+	"id": 1000008,
+	"node_id": "PR_kw8",
+	"number": 8,
+	"state": "closed",
+	"locked": false,
+	"title": "J\u00e1 mergeado",
+	"body": "Descri\u00e7\u00e3o longa do PR que n\u00e3o deve ser guardada.",
+	"user": {
+		"login": "octocat",
+		"id": 583231,
+		"type": "User",
+		"site_admin": false
+	},
+	"created_at": "2026-12-01T12:00:00Z",
+	"updated_at": "2026-12-02T12:00:00Z",
+	"closed_at": "2026-12-03T10:00:00Z",
+	"merged_at": "2026-12-03T10:00:00Z",
+	"draft": false,
+	"head": {
+		"label": "acme:feature-8",
+		"ref": "feature-8",
+		"sha": "8888888888888888888888888888888888888888"
+	},
+	"base": {
+		"label": "acme:main",
+		"ref": "main",
+		"sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+	},
+	"requested_reviewers": [],
+	"requested_teams": [],
+	"labels": [],
+	"merged": true,
+	"mergeable": null,
+	"mergeable_state": "unknown"
+}

@@ -1,0 +1,29 @@
+{
+	"state": "pending",
+	"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+	"total_count": 2,
+	"statuses": [
+		{
+			"id": 1,
+			"state": "success",
+			"description": "Deploy de preview pronto",
+			"target_url": "https://ci.example/1",
+			"context": "preview",
+			"created_at": "2026-12-02T09:00:00Z",
+			"updated_at": "2026-12-02T09:00:00Z"
+		},
+		{
+			"id": 2,
+			"state": "pending",
+			"description": "Rodando",
+			"target_url": "https://ci.example/2",
+			"context": "ci/legacy",
+			"created_at": "2026-12-02T09:00:00Z",
+			"updated_at": "2026-12-02T09:00:00Z"
+		}
+	],
+	"repository": {
+		"id": 1296269,
+		"full_name": "acme/api"
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"users": [
+		{
+			"login": "revisor",
+			"id": 43,
+			"type": "User"
+		}
+	],
+	"teams": [
+		{
+			"id": 7001,
+			"node_id": "T_1",
+			"name": "Backend",
+			"slug": "backend",
+			"description": "",
+			"privacy": "closed",
+			"permission": "pull"
+		}
+	]
+}
