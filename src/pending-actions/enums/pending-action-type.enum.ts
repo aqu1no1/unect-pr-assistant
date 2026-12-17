@@ -1,0 +1,7 @@
+export enum PendingActionType {
+	REVIEW = 'REVIEW',
+	CHANGES = 'CHANGES',
+	CONFLICT = 'CONFLICT',
+	FAILING_CHECKS = 'FAILING_CHECKS',
+	MERGE = 'MERGE',
+}

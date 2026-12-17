@@ -15,14 +15,19 @@
 		"start:dev": "nest start --watch",
 		"start:debug": "nest start --debug --watch",
 		"start:prod": "node dist/main.js",
-		"lint": "oxlint --type-aware --deny-warnings src/ test/",
+		"lint": "oxlint --type-aware --deny-warnings src/ test/ scripts/",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"typecheck": "tsc --noEmit -p tsconfig.json",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:cov": "vitest run --coverage",
-		"test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+		"test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+		"test:int": "vitest run --config ./vitest.config.int.ts",
+		"migration:create": "node scripts/migration-create.ts",
+		"migration:run": "pnpm build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
+		"migration:revert": "pnpm build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js",
+		"migration:show": "pnpm build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:show -d dist/database/data-source.js"
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.7.0",
@@ -30,13 +35,17 @@
 		"@nestjs/core": "^12.7.0",
 		"@nestjs/platform-express": "^12.7.0",
 		"@nestjs/terminus": "^12.2.1",
+		"@nestjs/typeorm": "^12.0.3",
 		"class-transformer": "^0.5.1",
 		"class-validator": "^0.15.1",
 		"nestjs-pino": "^5.3.2",
+		"pg": "^8.23.1",
 		"pino": "^10.4.0",
 		"pino-http": "^11.0.0",
 		"reflect-metadata": "^0.2.2",
-		"rxjs": "^7.8.2"
+		"rxjs": "^7.8.2",
+		"typeorm": "^1.1.4",
+		"uuid": "^14.0.3"
 	},
 	"devDependencies": {
 		"@nestjs/cli": "^12.0.15",
@@ -46,6 +55,7 @@
 		"@swc/core": "^1.16.31",
 		"@types/express": "^5.0.6",
 		"@types/node": "^24.19.5",
+		"@types/pg": "^8.23.1",
 		"@types/supertest": "^7.2.1",
 		"@vitest/coverage-v8": "^5.1.2",
 		"oxfmt": "^0.83.0",
