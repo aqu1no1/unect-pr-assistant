@@ -46,8 +46,14 @@ curl http://localhost:3000/health
 | `NODE_ENV` | sim | `development`, `test` ou `production` |
 | `PORT` | sim | Porta HTTP da API |
 | `LOG_LEVEL` | não | `fatal`, `error`, `warn`, `info` (padrão), `debug`, `trace` ou `silent` |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID` | sim | App ID e ID da instalação da GitHub App |
+| `GITHUB_APP_PRIVATE_KEY` | sim | Chave privada da App (PEM, quebras de linha reais ou `\n`) |
+| `GITHUB_API_URL` | não | Padrão `https://api.github.com` |
+| `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim (Compose) | Credenciais do PostgreSQL local |
 | `POSTGRES_PORT`, `REDIS_PORT` | não | Portas locais publicadas em `127.0.0.1` |
+
+Permissões da App, eventos de webhook e como gerar a chave: [docs/github-app.md](docs/github-app.md).
 
 A aplicação valida as variáveis no boot e não sobe se alguma obrigatória estiver ausente ou inválida. O `.env.example` só tem valores fictícios; o `.env` não é versionado.
 
@@ -74,6 +80,7 @@ src/
   config/            validação das variáveis de ambiente
   logger/            configuração do Pino e mascaramento
   health/            GET /health
+  github/            leitura do GitHub como GitHub App (porta + adapter Octokit)
 test/                testes e2e
 docs/                especificação e decisões
 ```
