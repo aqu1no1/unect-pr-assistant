@@ -26,3 +26,7 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Variáveis de conexão do PostgreSQL validadas no boot (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_POOL_SIZE`). (#4)
 - Testes de integração com PostgreSQL real e CI rodando `run → revert até o fim → run` pela CLI e as migrations a partir da imagem Docker. (#4)
 - `docs/database.md` com modelo, retenção por tabela, convenções, receita e checklist de revisão de migration. (#4)
+
+### Security
+
+- Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
