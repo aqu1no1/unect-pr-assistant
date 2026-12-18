@@ -170,15 +170,16 @@ describe('validateDatabaseEnv', () => {
 	});
 
 	it('falha sem as variáveis do banco e diz só quais faltam', () => {
-		let error: unknown;
+		let variables = '';
 		try {
 			validateDatabaseEnv({});
-		} catch (caught) {
-			error = caught;
+		} catch (error) {
+			if (!(error instanceof InvalidEnvironmentError)) {
+				throw error;
+			}
+			variables = error.variables.join(' ');
 		}
 
-		expect(error).toBeInstanceOf(InvalidEnvironmentError);
-		const variables = (error as InvalidEnvironmentError).variables.join(' ');
 		expect(variables).toContain('POSTGRES_HOST');
 		expect(variables).not.toContain('GITHUB_APP_ID');
 		expect(variables).not.toContain('NODE_ENV');
