@@ -3,6 +3,9 @@ import { GithubErrorKind } from './github.error.js';
 export const MAX_ATTEMPTS = 4;
 export const BASE_DELAY_MS = 500;
 export const MAX_WAIT_MS = 60_000;
+export const SECONDARY_RATE_LIMIT_WAIT_MS = 60_000;
+
+const SECONDARY_RATE_LIMIT_MESSAGE = /secondary rate limit/i;
 
 const RETRYABLE_SERVER_STATUSES = new Set([500, 502, 503, 504]);
 
@@ -11,6 +14,7 @@ export type ResponseHeaders = Record<string, string | number | undefined>;
 export interface FailedAttempt {
 	status: number | null;
 	headers: ResponseHeaders;
+	message?: string;
 	attempt: number;
 	now: number;
 	random: () => number;
@@ -31,17 +35,22 @@ function toNumber(value: string | undefined): number | null {
 	return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function isRateLimited(status: number | null, headers: ResponseHeaders): boolean {
+function isSecondaryRateLimit(status: number | null, message: string): boolean {
+	return (status === 403 || status === 429) && SECONDARY_RATE_LIMIT_MESSAGE.test(message);
+}
+
+function hasRateLimitHeaders(headers: ResponseHeaders): boolean {
+	return header(headers, 'retry-after') !== undefined || header(headers, 'x-ratelimit-remaining') === '0';
+}
+
+export function isRateLimited(status: number | null, headers: ResponseHeaders, message = ''): boolean {
 	if (status === 429) {
 		return true;
 	}
-	return (
-		status === 403 &&
-		(header(headers, 'retry-after') !== undefined || header(headers, 'x-ratelimit-remaining') === '0')
-	);
+	return status === 403 && (hasRateLimitHeaders(headers) || isSecondaryRateLimit(status, message));
 }
 
-export function rateLimitWaitMs(headers: ResponseHeaders, now: number): number | null {
+export function rateLimitWaitMs(headers: ResponseHeaders, now: number, message = ''): number | null {
 	const retryAfter = toNumber(header(headers, 'retry-after'));
 	if (retryAfter !== null) {
 		return Math.max(retryAfter, 0) * 1000;
@@ -49,6 +58,9 @@ export function rateLimitWaitMs(headers: ResponseHeaders, now: number): number |
 	const reset = toNumber(header(headers, 'x-ratelimit-reset'));
 	if (header(headers, 'x-ratelimit-remaining') === '0' && reset !== null) {
 		return Math.max(reset * 1000 - now, 0);
+	}
+	if (SECONDARY_RATE_LIMIT_MESSAGE.test(message)) {
+		return SECONDARY_RATE_LIMIT_WAIT_MS;
 	}
 	return null;
 }
@@ -58,13 +70,17 @@ export function backoffMs(attempt: number, random: () => number): number {
 	return exponential + Math.floor(random() * exponential);
 }
 
-export function decideRetry({ status, headers, attempt, now, random }: FailedAttempt): RetryDecision {
+export function decideRetry({ status, headers, message = '', attempt, now, random }: FailedAttempt): RetryDecision {
 	if (attempt >= MAX_ATTEMPTS) {
 		return { retry: false };
 	}
 
-	if (isRateLimited(status, headers)) {
-		const wait = rateLimitWaitMs(headers, now) ?? backoffMs(attempt, random);
+	if (isSecondaryRateLimit(status, message) && !hasRateLimitHeaders(headers)) {
+		return { retry: false };
+	}
+
+	if (isRateLimited(status, headers, message)) {
+		const wait = rateLimitWaitMs(headers, now, message) ?? backoffMs(attempt, random);
 		if (wait > MAX_WAIT_MS) {
 			return { retry: false };
 		}
@@ -78,8 +94,8 @@ export function decideRetry({ status, headers, attempt, now, random }: FailedAtt
 	return { retry: false };
 }
 
-export function classifyFailure(status: number | null, headers: ResponseHeaders): GithubErrorKind {
-	if (isRateLimited(status, headers)) {
+export function classifyFailure(status: number | null, headers: ResponseHeaders, message = ''): GithubErrorKind {
+	if (isRateLimited(status, headers, message)) {
 		return GithubErrorKind.RATE_LIMITED;
 	}
 	if (status === null || status >= 500) {

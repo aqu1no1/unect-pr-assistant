@@ -48,6 +48,7 @@ describe('validateEnv', () => {
 		expect(env.LOG_LEVEL).toBe('info');
 		expect(env.GITHUB_API_URL).toBe('https://api.github.com');
 		expect(env.GITHUB_READ_BRANCH_RULES).toBe(false);
+		expect(env.GITHUB_REQUEST_TIMEOUT_MS).toBe(10000);
 	});
 
 	it('converte os IDs da GitHub App para número', () => {
@@ -93,6 +94,8 @@ describe('validateEnv', () => {
 		['GITHUB_APP_PRIVATE_KEY', { ...validEnv, GITHUB_APP_PRIVATE_KEY: 'não é uma chave' }],
 		['GITHUB_API_URL', { ...validEnv, GITHUB_API_URL: 'http://api.github.com' }],
 		['GITHUB_READ_BRANCH_RULES', { ...validEnv, GITHUB_READ_BRANCH_RULES: 'sim' }],
+		['GITHUB_REQUEST_TIMEOUT_MS', { ...validEnv, GITHUB_REQUEST_TIMEOUT_MS: '500' }],
+		['GITHUB_REQUEST_TIMEOUT_MS', { ...validEnv, GITHUB_REQUEST_TIMEOUT_MS: '120000' }],
 	])('falha quando %s é inválida', (variable, config) => {
 		expect(captureError(config).variables.join(' ')).toContain(variable);
 	});

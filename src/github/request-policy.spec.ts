@@ -1,5 +1,13 @@
 import { GithubErrorKind } from './github.error.js';
-import { backoffMs, classifyFailure, decideRetry, MAX_ATTEMPTS, MAX_WAIT_MS } from './request-policy.js';
+import {
+	backoffMs,
+	classifyFailure,
+	decideRetry,
+	MAX_ATTEMPTS,
+	MAX_WAIT_MS,
+	rateLimitWaitMs,
+	SECONDARY_RATE_LIMIT_WAIT_MS,
+} from './request-policy.js';
 
 const now = Date.UTC(2026, 11, 17, 12, 0, 0);
 const noJitter = (): number => 0;
@@ -74,5 +82,30 @@ describe('classifyFailure', () => {
 		[422, {}, GithubErrorKind.UNEXPECTED],
 	])('classifica %s %o como %s', (status, headers, kind) => {
 		expect(classifyFailure(status, headers)).toBe(kind);
+	});
+});
+
+describe('secondary rate limit', () => {
+	const message = 'You have exceeded a secondary rate limit.';
+
+	it('não tenta de novo dentro do processo quando não há headers de espera', () => {
+		expect(decideRetry({ status: 403, headers: {}, message, attempt: 1, now, random: noJitter })).toEqual({
+			retry: false,
+		});
+	});
+
+	it('respeita o Retry-After quando o GitHub informa', () => {
+		expect(
+			decideRetry({ status: 403, headers: { 'retry-after': '5' }, message, attempt: 1, now, random: noJitter }),
+		).toEqual({ retry: true, delayMs: 5000 });
+	});
+
+	it('classifica como RATE_LIMITED e espera um minuto', () => {
+		expect(classifyFailure(403, {}, message)).toBe(GithubErrorKind.RATE_LIMITED);
+		expect(rateLimitWaitMs({}, now, message)).toBe(SECONDARY_RATE_LIMIT_WAIT_MS);
+	});
+
+	it('continua tratando 403 sem a mensagem como falta de permissão', () => {
+		expect(classifyFailure(403, {}, 'Resource not accessible by integration')).toBe(GithubErrorKind.FORBIDDEN);
 	});
 });

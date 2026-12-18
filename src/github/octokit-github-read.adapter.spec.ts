@@ -190,12 +190,87 @@ describe('OctokitGithubReadAdapter (contrato)', () => {
 		it('resume aprovações e checks obrigatórios quando ligada', async () => {
 			const { adapter, github } = createTestAdapter({ readBranchRules: true });
 			github.on('GET', '/repos/acme/api/rules/branches/main', { body: fixture('branch-rules') });
+			github.on('GET', '/repos/acme/api/branches/main', { body: { name: 'main', protected: false } });
 
 			await expect(adapter.getBranchRules(repository, 'main')).resolves.toEqual({
 				requiredApprovingReviewCount: 2,
 				requiredStatusChecks: ['lint', 'test'],
+				requireUpToDateBranch: true,
+				requireCodeOwnerReview: false,
+				requireLastPushApproval: false,
+				requireConversationResolution: false,
+				dismissStaleReviewsOnPush: true,
 				mergeQueue: false,
+				unverifiableRules: [],
 			});
+			expect(github.apiRequests().map((request) => request.url.pathname)).not.toContain(
+				'/repos/acme/api/branches/main/protection',
+			);
+		});
+
+		it('marca como não verificável a regra de ruleset que o sistema não sabe avaliar', async () => {
+			const { adapter, github } = createTestAdapter({ readBranchRules: true });
+			github.on('GET', '/repos/acme/api/rules/branches/main', {
+				body: [{ type: 'required_deployments', parameters: { required_deployment_environments: ['prod'] } }],
+			});
+			github.on('GET', '/repos/acme/api/branches/main', { body: { name: 'main', protected: false } });
+
+			const rules = await adapter.getBranchRules(repository, 'main');
+
+			expect(rules?.unverifiableRules).toEqual(['required_deployments']);
+		});
+
+		it('junta a proteção clássica da branch quando a App pode lê-la', async () => {
+			const { adapter, github } = createTestAdapter({ readBranchRules: true });
+			github.on('GET', '/repos/acme/api/rules/branches/main', { body: [] });
+			github.on('GET', '/repos/acme/api/branches/main', { body: { name: 'main', protected: true } });
+			github.on('GET', '/repos/acme/api/branches/main/protection', {
+				body: {
+					required_pull_request_reviews: {
+						required_approving_review_count: 1,
+						require_code_owner_reviews: true,
+						dismiss_stale_reviews: false,
+					},
+					required_status_checks: { strict: false, contexts: ['build'], checks: [{ context: 'build' }] },
+					required_conversation_resolution: { enabled: true },
+				},
+			});
+
+			await expect(adapter.getBranchRules(repository, 'main')).resolves.toMatchObject({
+				requiredApprovingReviewCount: 1,
+				requiredStatusChecks: ['build'],
+				requireCodeOwnerReview: true,
+				requireConversationResolution: true,
+				unverifiableRules: [],
+			});
+		});
+
+		it('marca a proteção clássica como não verificável quando a App não tem permissão para lê-la', async () => {
+			const { adapter, github } = createTestAdapter({ readBranchRules: true });
+			github.on('GET', '/repos/acme/api/rules/branches/main', { body: [] });
+			github.on('GET', '/repos/acme/api/branches/main', { body: { name: 'main', protected: true } });
+			github.on('GET', '/repos/acme/api/branches/main/protection', {
+				status: 403,
+				body: { message: 'Resource not accessible by integration' },
+			});
+
+			const rules = await adapter.getBranchRules(repository, 'main');
+
+			expect(rules?.unverifiableRules).toEqual(['classic_branch_protection']);
+		});
+
+		it('ignora a proteção clássica quando o GitHub diz que ela não existe', async () => {
+			const { adapter, github } = createTestAdapter({ readBranchRules: true });
+			github.on('GET', '/repos/acme/api/rules/branches/main', { body: fixture('branch-rules') });
+			github.on('GET', '/repos/acme/api/branches/main', { body: { name: 'main', protected: true } });
+			github.on('GET', '/repos/acme/api/branches/main/protection', {
+				status: 404,
+				body: { message: 'Branch not protected' },
+			});
+
+			const rules = await adapter.getBranchRules(repository, 'main');
+
+			expect(rules).toMatchObject({ requiredApprovingReviewCount: 2, unverifiableRules: [] });
 		});
 
 		it.each([403, 404])('devolve null quando o GitHub responde %i', async (status) => {
@@ -279,6 +354,31 @@ describe('OctokitGithubReadAdapter (contrato)', () => {
 			expect(error).toMatchObject({ kind: GithubErrorKind.RATE_LIMITED, retryAfterSeconds: 3600 });
 			expect(github.apiRequests()).toHaveLength(1);
 			expect(sleeps).toEqual([]);
+		});
+
+		it('não insiste no secondary rate limit sem headers e pede para reagendar em um minuto', async () => {
+			const { adapter, github, sleeps } = createTestAdapter();
+			github.on('GET', '/repos/acme/api/pulls/7', {
+				status: 403,
+				body: { message: 'You have exceeded a secondary rate limit. Please wait a few minutes.' },
+			});
+
+			const error = await captureError(adapter.getPullRequest(repository, 7));
+
+			expect(error).toMatchObject({ kind: GithubErrorKind.RATE_LIMITED, status: 403, retryAfterSeconds: 60 });
+			expect(github.apiRequests()).toHaveLength(1);
+			expect(sleeps).toEqual([]);
+		});
+
+		it('corta a requisição que passa do timeout e tenta de novo', async () => {
+			const { adapter, github, sleeps } = createTestAdapter({ requestTimeoutMs: 20 });
+			github.hang('GET', '/repos/acme/api/pulls/7');
+
+			const error = await captureError(adapter.getPullRequest(repository, 7));
+
+			expect(error.kind).toBe(GithubErrorKind.UNAVAILABLE);
+			expect(github.apiRequests()).toHaveLength(4);
+			expect(sleeps).toHaveLength(3);
 		});
 
 		it('tenta de novo com backoff exponencial quando o GitHub está indisponível', async () => {

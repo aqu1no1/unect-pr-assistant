@@ -70,7 +70,13 @@ export interface GithubCommitChecks {
 export interface GithubBranchRules {
 	requiredApprovingReviewCount: number;
 	requiredStatusChecks: string[];
+	requireUpToDateBranch: boolean;
+	requireCodeOwnerReview: boolean;
+	requireLastPushApproval: boolean;
+	requireConversationResolution: boolean;
+	dismissStaleReviewsOnPush: boolean;
 	mergeQueue: boolean;
+	unverifiableRules: string[];
 }
 
 export interface GithubRateLimit {

@@ -50,6 +50,7 @@ curl http://localhost:3000/health
 | `GITHUB_APP_PRIVATE_KEY` | sim | Chave privada da App (PEM, quebras de linha reais ou `\n`) |
 | `GITHUB_API_URL` | não | Padrão `https://api.github.com` |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
+| `GITHUB_REQUEST_TIMEOUT_MS` | não | Tempo máximo de cada requisição ao GitHub, de 1000 a 60000 (padrão `10000`) |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim (Compose) | Credenciais do PostgreSQL local |
 | `POSTGRES_PORT`, `REDIS_PORT` | não | Portas locais publicadas em `127.0.0.1` |
 

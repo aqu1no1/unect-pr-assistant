@@ -20,6 +20,7 @@ import { OctokitGithubReadAdapter, RateLimitTracker } from './octokit-github-rea
 						installationId: config.get('GITHUB_APP_INSTALLATION_ID', { infer: true }),
 						privateKey: config.get('GITHUB_APP_PRIVATE_KEY', { infer: true }),
 						baseUrl: config.get('GITHUB_API_URL', { infer: true }),
+						requestTimeoutMs: config.get('GITHUB_REQUEST_TIMEOUT_MS', { infer: true }),
 					},
 					{
 						logger: { warn: (message, fields) => logger.warn(fields, message) },

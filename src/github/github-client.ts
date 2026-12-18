@@ -19,6 +19,7 @@ export interface GithubAppCredentials {
 	installationId: number;
 	privateKey: string;
 	baseUrl: string;
+	requestTimeoutMs: number;
 }
 
 export interface GithubLogger {
@@ -36,11 +37,24 @@ export interface GithubClientDependencies {
 
 function noop(): void {}
 
-function failureOf(error: unknown): { status: number | null; headers: ResponseHeaders } | null {
+interface Failure {
+	status: number | null;
+	headers: ResponseHeaders;
+	message: string;
+}
+
+function messageOf(data: unknown): string {
+	if (typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string') {
+		return data.message;
+	}
+	return '';
+}
+
+function failureOf(error: unknown): Failure | null {
 	if (!(error instanceof RequestError)) {
 		return null;
 	}
-	return { status: error.status, headers: error.response?.headers ?? {} };
+	return { status: error.status, headers: error.response?.headers ?? {}, message: messageOf(error.response?.data) };
 }
 
 export function createGithubClient(credentials: GithubAppCredentials, deps: GithubClientDependencies): Octokit {
@@ -73,6 +87,7 @@ export function createGithubClient(credentials: GithubAppCredentials, deps: Gith
 		}
 
 		for (let attempt = 1; ; attempt++) {
+			options.request = { ...options.request, signal: AbortSignal.timeout(credentials.requestTimeoutMs) };
 			try {
 				const response = await request(options);
 				deps.onResponseHeaders(response.headers);
@@ -100,11 +115,11 @@ export function createGithubClient(credentials: GithubAppCredentials, deps: Gith
 
 				const decision = decideRetry({ ...failure, attempt, now: deps.now(), random: deps.random });
 				if (!decision.retry) {
-					const wait = isRateLimited(failure.status, failure.headers)
-						? rateLimitWaitMs(failure.headers, deps.now())
+					const wait = isRateLimited(failure.status, failure.headers, failure.message)
+						? rateLimitWaitMs(failure.headers, deps.now(), failure.message)
 						: null;
 					throw new GithubError({
-						kind: classifyFailure(failure.status, failure.headers),
+						kind: classifyFailure(failure.status, failure.headers, failure.message),
 						route,
 						status: failure.status,
 						retryAfterSeconds: wait === null ? null : Math.ceil(wait / 1000),

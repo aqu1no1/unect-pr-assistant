@@ -92,6 +92,13 @@ export class EnvironmentVariables {
 	@Transform(toBoolean)
 	@IsBoolean()
 	GITHUB_READ_BRANCH_RULES: boolean = false;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1000)
+	@Max(60000)
+	GITHUB_REQUEST_TIMEOUT_MS: number = 10000;
 }
 
 export class InvalidEnvironmentError extends Error {

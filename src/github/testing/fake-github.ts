@@ -39,6 +39,7 @@ export function generatePrivateKey(): string {
 export class FakeGithub {
 	readonly requests: RecordedRequest[] = [];
 	private readonly routes = new Map<string, Reply[]>();
+	private readonly hanging = new Set<string>();
 
 	constructor() {
 		this.on('POST', `/app/installations/${INSTALLATION_ID}/access_tokens`, {
@@ -57,6 +58,11 @@ export class FakeGithub {
 		return this;
 	}
 
+	hang(method: string, path: string): this {
+		this.hanging.add(`${method} ${path}`);
+		return this;
+	}
+
 	link(path: string, page: number): string {
 		return `<${BASE_URL}${path}&page=${page}>; rel="next"`;
 	}
@@ -69,6 +75,13 @@ export class FakeGithub {
 		const request = new Request(input, init);
 		const url = new URL(request.url);
 		this.requests.push({ method: request.method, url, headers: request.headers });
+
+		if (this.hanging.has(`${request.method} ${url.pathname}`)) {
+			const signal = init?.signal ?? request.signal;
+			return new Promise<Response>((_resolve, reject) => {
+				signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+			});
+		}
 
 		const replies =
 			this.routes.get(`${request.method} ${url.pathname}${url.search}`) ??
@@ -97,7 +110,9 @@ export interface TestAdapter {
 
 const PRIVATE_KEY = generatePrivateKey();
 
-export function createTestAdapter(options: { readBranchRules?: boolean; now?: number } = {}): TestAdapter {
+export function createTestAdapter(
+	options: { readBranchRules?: boolean; now?: number; requestTimeoutMs?: number } = {},
+): TestAdapter {
 	const github = new FakeGithub();
 	const logs: LoggedLine[] = [];
 	const sleeps: number[] = [];
@@ -106,7 +121,13 @@ export function createTestAdapter(options: { readBranchRules?: boolean; now?: nu
 	const now = options.now ?? Date.now();
 
 	const octokit = createGithubClient(
-		{ appId: 1, installationId: INSTALLATION_ID, privateKey: PRIVATE_KEY, baseUrl: BASE_URL },
+		{
+			appId: 1,
+			installationId: INSTALLATION_ID,
+			privateKey: PRIVATE_KEY,
+			baseUrl: BASE_URL,
+			requestTimeoutMs: options.requestTimeoutMs ?? 10000,
+		},
 		{
 			logger,
 			sleep: async (ms) => {
