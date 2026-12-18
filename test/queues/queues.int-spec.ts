@@ -37,7 +37,7 @@ import type { GithubEventHandler } from '@/webhooks/github-event-handler.port.js
 import { GithubEventsWorkerModule } from '@/webhooks/github-events-worker.module.js';
 import { GithubEventsProducer } from '@/webhooks/github-events.producer.js';
 import { GithubEventsProcessor } from '@/webhooks/github-events.processor.js';
-import { createTestDataSource, loadTestEnv, resetSchema, testDatabaseEnv } from '../database/test-database.js';
+import { createTestDataSource, loadTestEnv, resetSchema, testDatabaseEnv } from '@test/database/test-database.js';
 
 const KEY_PREFIX = `int-${randomUUID().slice(0, 8)}`;
 const ATTEMPTS = 3;
