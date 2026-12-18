@@ -6,7 +6,9 @@ import {
 	IsEnum,
 	IsIn,
 	IsInt,
+	IsNotEmpty,
 	IsOptional,
+	IsString,
 	IsUrl,
 	Max,
 	Min,
@@ -56,7 +58,39 @@ function toPem({ value }: { value: unknown }): unknown {
 	return typeof value === 'string' ? value.replaceAll('\\n', '\n') : value;
 }
 
-export class EnvironmentVariables {
+export class DatabaseEnvironmentVariables {
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_HOST: string;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(65535)
+	POSTGRES_PORT: number = 5432;
+
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_USER: string;
+
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_PASSWORD: string;
+
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_DB: string;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(100)
+	POSTGRES_POOL_SIZE: number = 10;
+}
+
+export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@IsEnum(Environment)
 	NODE_ENV: Environment;
 
@@ -115,8 +149,8 @@ function describeErrors(errors: ValidationError[]): string[] {
 	});
 }
 
-export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {
-	const variables = plainToInstance(EnvironmentVariables, config, { enableImplicitConversion: true });
+function validate<T extends object>(target: new () => T, config: Record<string, unknown>): T {
+	const variables = plainToInstance(target, config, { enableImplicitConversion: true });
 	const errors = validateSync(variables, {
 		skipMissingProperties: false,
 		validationError: { target: false, value: false },
@@ -127,4 +161,12 @@ export function validateEnv(config: Record<string, unknown>): EnvironmentVariabl
 	}
 
 	return variables;
+}
+
+export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {
+	return validate(EnvironmentVariables, config);
+}
+
+export function validateDatabaseEnv(config: Record<string, unknown>): DatabaseEnvironmentVariables {
+	return validate(DatabaseEnvironmentVariables, config);
 }

@@ -19,6 +19,26 @@ jobs:
     name: Quality gates
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: unect
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: unect_pr_assistant
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U unect -d unect_pr_assistant"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: unect
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_DB: unect_pr_assistant
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -52,6 +72,32 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Integration tests
+        run: pnpm test:int
+
+      - name: Migrations round trip
+        env:
+          NODE_ENV: test
+          PORT: "3000"
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli() { node node_modules/typeorm/cli.js "$@" -d dist/database/data-source.js; }
+
+          cli migration:run
+          cli migration:show
+
+          while cli migration:show | grep -q '\[X\]'; do
+            cli migration:revert
+          done
+
+          cli migration:run
+          cli migration:show
+          if cli migration:show | grep -q '\[ \]'; then
+            echo "::error::Ainda há migrations pendentes depois do run."
+            exit 1
+          fi
 
   changelog:
     name: Changelog
@@ -107,6 +153,26 @@ jobs:
     name: Container build and scan
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: unect
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: unect_pr_assistant
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U unect -d unect_pr_assistant"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: unect
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_DB: unect_pr_assistant
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -132,6 +198,19 @@ jobs:
           tags: unect-pr-assistant:ci
           cache-from: type=gha,scope=image
           cache-to: type=gha,scope=image,mode=max
+
+      - name: Run migrations from the image
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_in_image() {
+            docker run --rm --network host \
+              -e POSTGRES_HOST -e POSTGRES_PORT -e POSTGRES_USER -e POSTGRES_PASSWORD -e POSTGRES_DB \
+              unect-pr-assistant:ci "$@"
+          }
+
+          run_in_image node node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
+          run_in_image node node_modules/typeorm/cli.js migration:show -d dist/database/data-source.js
 
       - name: Scan image
         uses: aquasecurity/trivy-action@v0.36.0

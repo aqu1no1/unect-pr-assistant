@@ -28,6 +28,7 @@ corepack enable
 pnpm install
 cp .env.example .env
 docker compose up -d --wait
+pnpm migration:run
 pnpm start:dev
 ```
 
@@ -51,8 +52,11 @@ curl http://localhost:3000/health
 | `GITHUB_API_URL` | não | Padrão `https://api.github.com` |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
 | `GITHUB_REQUEST_TIMEOUT_MS` | não | Tempo máximo de cada requisição ao GitHub, de 1000 a 60000 (padrão `10000`) |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim (Compose) | Credenciais do PostgreSQL local |
-| `POSTGRES_PORT`, `REDIS_PORT` | não | Portas locais publicadas em `127.0.0.1` |
+| `POSTGRES_HOST` | sim | Host do PostgreSQL |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim | Credenciais e banco do PostgreSQL (o Compose usa as mesmas) |
+| `POSTGRES_PORT` | não | Porta do PostgreSQL (padrão `5432`) |
+| `POSTGRES_POOL_SIZE` | não | Conexões no pool (padrão `10`) |
+| `REDIS_PORT` | não | Porta local do Redis publicada em `127.0.0.1` |
 
 Permissões da App, eventos de webhook e como gerar a chave: [docs/github-app.md](docs/github-app.md).
 
@@ -69,7 +73,12 @@ A aplicação valida as variáveis no boot e não sobe se alguma obrigatória es
 | `pnpm format` / `pnpm format:check` | oxfmt: formata / verifica a formatação |
 | `pnpm typecheck` | Checagem de tipos sem emitir arquivos |
 | `pnpm test` / `pnpm test:cov` | Testes unitários (`src/**/*.spec.ts`) |
-| `pnpm test:e2e` | Testes e2e (`test/**/*.e2e-spec.ts`) |
+| `pnpm test:e2e` | Testes e2e (`test/**/*.e2e-spec.ts`), com PostgreSQL no ar |
+| `pnpm test:int` | Testes de integração com PostgreSQL real (`test/**/*.int-spec.ts`) |
+| `pnpm migration:create <Nome>` | Cria uma migration nova |
+| `pnpm migration:run` / `migration:revert` / `migration:show` | Aplica as pendentes / desfaz a última / lista o estado |
+
+Modelo, convenções de migration, retenção e deploy das migrations: [docs/database.md](docs/database.md).
 
 ## Estrutura
 
@@ -82,7 +91,9 @@ src/
   logger/            configuração do Pino e mascaramento
   health/            GET /health
   github/            leitura do GitHub como GitHub App (porta + adapter Octokit)
-test/                testes e2e
+  database/          DataSource, módulo do TypeORM e migrations
+  <domínio>/         entities e enums (users, projects, repositories, pull-requests, ...)
+test/                testes e2e e de integração
 docs/                especificação e decisões
 ```
 
