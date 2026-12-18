@@ -277,6 +277,31 @@ describe('Constraints do schema (PostgreSQL)', () => {
 		});
 	});
 
+	describe('configuração por projeto e repositório', () => {
+		it('cria projeto e repositório com os defaults conservadores', async () => {
+			const repository = await saveRepository();
+
+			const project = await dataSource.getRepository(Project).findOneByOrFail({ id: repository.projectId });
+			const found = await dataSource.getRepository(Repository).findOneByOrFail({ id: repository.id });
+
+			expect(project).toMatchObject({
+				requiredApprovals: 1,
+				mergeOwnerUserId: null,
+				notifyTeamReviews: false,
+				exposePrTitle: false,
+			});
+			expect(found.requiredChecks).toEqual([]);
+		});
+
+		it('grava e lê a lista de checks obrigatórios', async () => {
+			const repository = await saveRepository({ requiredChecks: ['ci / build', 'ci / test'] });
+
+			const found = await dataSource.getRepository(Repository).findOneByOrFail({ id: repository.id });
+
+			expect(found.requiredChecks).toEqual(['ci / build', 'ci / test']);
+		});
+	});
+
 	describe('checks', () => {
 		it('recusa papel fora da lista', async () => {
 			await expectViolation(
@@ -295,6 +320,24 @@ describe('Constraints do schema (PostgreSQL)', () => {
 				savePendingAction({ status: PendingActionStatus.RESOLVED }),
 				CHECK_VIOLATION,
 				'CHK_pending_actions_resolved_at',
+			);
+		});
+
+		it.each([0, 11])('recusa %s aprovações mínimas no projeto', async (requiredApprovals) => {
+			await expectViolation(
+				saveProject({ requiredApprovals }),
+				CHECK_VIOLATION,
+				'CHK_projects_required_approvals',
+			);
+		});
+
+		it('recusa mais de 50 checks obrigatórios no repositório', async () => {
+			const requiredChecks = Array.from({ length: 51 }, (_, index) => `check-${index}`);
+
+			await expectViolation(
+				saveRepository({ requiredChecks }),
+				CHECK_VIOLATION,
+				'CHK_repositories_required_checks',
 			);
 		});
 
@@ -330,6 +373,16 @@ describe('Constraints do schema (PostgreSQL)', () => {
 			expect(await dataSource.getRepository(PullRequest).count()).toBe(0);
 			expect(await dataSource.getRepository(Review).count()).toBe(0);
 			expect(await dataSource.getRepository(PendingAction).count()).toBe(0);
+		});
+
+		it('volta o merge para o autor do PR quando o responsável fixo é apagado', async () => {
+			const owner = await saveUser();
+			const project = await saveProject({ mergeOwnerUserId: owner.id });
+
+			await dataSource.getRepository(User).delete(owner.id);
+
+			const found = await dataSource.getRepository(Project).findOneByOrFail({ id: project.id });
+			expect(found.mergeOwnerUserId).toBeNull();
 		});
 
 		it('mantém o registro de auditoria quando o autor é apagado', async () => {

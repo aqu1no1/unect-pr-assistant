@@ -1,4 +1,5 @@
 import {
+	Check,
 	Column,
 	CreateDateColumn,
 	Entity,
@@ -15,6 +16,7 @@ import { Project } from '@/projects/entities/project.entity.js';
 
 @Entity({ name: 'repositories' })
 @Unique('UQ_repositories_github_repository_id', ['githubRepositoryId'])
+@Check('CHK_repositories_required_checks', 'cardinality("required_checks") <= 50')
 @Index('IDX_repositories_project_id', ['projectId'])
 @Index('IDX_repositories_full_name', ['fullName'])
 export class Repository {
@@ -36,6 +38,9 @@ export class Repository {
 
 	@Column({ name: 'full_name', type: 'varchar', length: 140 })
 	fullName: string;
+
+	@Column({ name: 'required_checks', type: 'varchar', length: 255, array: true, default: () => "'{}'" })
+	requiredChecks: string[];
 
 	@CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
 	createdAt: Date;
