@@ -20,3 +20,7 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Alias de import `@/` para `src/`, com build pelo SWC do Nest e typecheck do `tsc`. (#3)
 - CI com lint, formatação, typecheck, testes unitários e e2e, build, Gitleaks, Trivy e verificação de changelog, com cache de camadas Docker compartilhado com o release. (#3)
 - Workflow de release manual que valida versão e changelog, publica a imagem no GHCR e cria o GitHub Release. (#3)
+
+### Security
+
+- Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
