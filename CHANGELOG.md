@@ -31,6 +31,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Variáveis `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_API_URL`, `GITHUB_READ_BRANCH_RULES` e `GITHUB_REQUEST_TIMEOUT_MS` validadas no boot; a chave privada inválida impede o boot sem aparecer na mensagem. (#6)
 - `docs/github-app.md` com permissões mínimas, eventos de webhook e configuração da App. (#6)
 
+### Changed
+
+- Um único `tsconfig.json` para build, typecheck e testes, e um único `vitest.config.ts` com os projetos `unit` e `e2e`. (#27)
+
 ### Security
 
 - Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
