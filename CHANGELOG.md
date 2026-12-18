@@ -24,3 +24,7 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Paginação completa, timeout por requisição, retentativa em rate limit (`Retry-After` e `X-RateLimit-Reset`), secondary rate limit devolvido como `RATE_LIMITED` para a fila reagendar, e indisponibilidade com backoff exponencial e jitter, limite de 4 tentativas, ETag com `If-None-Match` e erros normalizados (`NOT_FOUND`, `FORBIDDEN`, `RATE_LIMITED`, `UNAVAILABLE`, `UNEXPECTED`). (#6)
 - Variáveis `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_API_URL`, `GITHUB_READ_BRANCH_RULES` e `GITHUB_REQUEST_TIMEOUT_MS` validadas no boot; a chave privada inválida impede o boot sem aparecer na mensagem. (#6)
 - `docs/github-app.md` com permissões mínimas, eventos de webhook e configuração da App. (#6)
+
+### Security
+
+- Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
