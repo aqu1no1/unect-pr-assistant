@@ -21,6 +21,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - CI com lint, formatação, typecheck, testes unitários e e2e, build, Gitleaks, Trivy e verificação de changelog, com cache de camadas Docker compartilhado com o release. (#3)
 - Workflow de release manual que valida versão e changelog, publica a imagem no GHCR e cria o GitHub Release. (#3)
 
+### Changed
+
+- Um único `tsconfig.json` para build, typecheck e testes, e um único `vitest.config.ts` com os projetos `unit` e `e2e`. (#27)
+
 ### Security
 
 - Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)

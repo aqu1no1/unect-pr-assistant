@@ -19,10 +19,10 @@
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"typecheck": "tsc --noEmit -p tsconfig.json",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:cov": "vitest run --coverage",
-		"test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+		"test": "vitest run --project unit",
+		"test:watch": "vitest --project unit",
+		"test:cov": "vitest run --project unit --coverage",
+		"test:e2e": "vitest run --project e2e"
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.7.0",
