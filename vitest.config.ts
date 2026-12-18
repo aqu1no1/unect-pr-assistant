@@ -26,6 +26,17 @@ export default defineConfig({
 					setupFiles: ['test/setup-env.ts'],
 				},
 			},
+			{
+				extends: true,
+				test: {
+					name: 'int',
+					include: ['test/**/*.int-spec.ts'],
+					setupFiles: ['test/setup-env.ts'],
+					globalSetup: ['test/database/global-setup.ts'],
+					fileParallelism: false,
+					hookTimeout: 30_000,
+				},
+			},
 		],
 	},
 });

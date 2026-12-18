@@ -22,7 +22,13 @@
 		"test": "vitest run --project unit",
 		"test:watch": "vitest --project unit",
 		"test:cov": "vitest run --project unit --coverage",
-		"test:e2e": "vitest run --project e2e"
+		"test:e2e": "vitest run --project e2e",
+		"test:int": "vitest run --project int",
+		"typeorm": "node --env-file-if-exists=.env node_modules/typeorm/cli.js",
+		"migration:create": "f() { typeorm migration:create src/database/migrations/$1 && oxfmt src/database/migrations/*-$1.ts; }; f",
+		"migration:run": "pnpm build && pnpm typeorm migration:run -d dist/database/data-source.js",
+		"migration:revert": "pnpm build && pnpm typeorm migration:revert -d dist/database/data-source.js",
+		"migration:show": "pnpm build && pnpm typeorm migration:show -d dist/database/data-source.js"
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.7.0",
@@ -30,13 +36,17 @@
 		"@nestjs/core": "^12.7.0",
 		"@nestjs/platform-express": "^12.7.0",
 		"@nestjs/terminus": "^12.2.1",
+		"@nestjs/typeorm": "^12.0.3",
 		"class-transformer": "^0.5.1",
 		"class-validator": "^0.15.1",
 		"nestjs-pino": "^5.3.2",
+		"pg": "^8.23.1",
 		"pino": "^10.4.0",
 		"pino-http": "^11.0.0",
 		"reflect-metadata": "^0.2.2",
-		"rxjs": "^7.8.2"
+		"rxjs": "^7.8.2",
+		"typeorm": "^1.1.4",
+		"uuid": "^14.0.3"
 	},
 	"devDependencies": {
 		"@nestjs/cli": "^12.0.15",
@@ -46,6 +56,7 @@
 		"@swc/core": "^1.16.31",
 		"@types/express": "^5.0.6",
 		"@types/node": "^24.19.5",
+		"@types/pg": "^8.23.1",
 		"@types/supertest": "^7.2.1",
 		"@vitest/coverage-v8": "^5.1.2",
 		"oxfmt": "^0.83.0",

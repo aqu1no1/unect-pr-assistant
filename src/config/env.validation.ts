@@ -1,6 +1,17 @@
 import 'reflect-metadata';
 import { plainToInstance, Type } from 'class-transformer';
-import { IsEnum, IsIn, IsInt, IsOptional, Max, Min, validateSync, type ValidationError } from 'class-validator';
+import {
+	IsEnum,
+	IsIn,
+	IsInt,
+	IsNotEmpty,
+	IsOptional,
+	IsString,
+	Max,
+	Min,
+	validateSync,
+	type ValidationError,
+} from 'class-validator';
 import { Environment } from './environment.enum.js';
 import { LOG_LEVELS, type LogLevel } from './log-level.js';
 
@@ -17,6 +28,36 @@ export class EnvironmentVariables {
 	@IsOptional()
 	@IsIn(LOG_LEVELS)
 	LOG_LEVEL: LogLevel = 'info';
+
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_HOST: string;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(65535)
+	POSTGRES_PORT: number = 5432;
+
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_USER: string;
+
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_PASSWORD: string;
+
+	@IsString()
+	@IsNotEmpty()
+	POSTGRES_DB: string;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(100)
+	POSTGRES_POOL_SIZE: number = 10;
 }
 
 export class InvalidEnvironmentError extends Error {

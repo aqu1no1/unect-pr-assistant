@@ -20,6 +20,12 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Alias de import `@/` para `src/`, com build pelo SWC do Nest e typecheck do `tsc`. (#3)
 - CI com lint, formatação, typecheck, testes unitários e e2e, build, Gitleaks, Trivy e verificação de changelog, com cache de camadas Docker compartilhado com o release. (#3)
 - Workflow de release manual que valida versão e changelog, publica a imagem no GHCR e cria o GitHub Release. (#3)
+- Modelo de dados do MVP no PostgreSQL com TypeORM: usuários, projetos, vínculos, repositórios, PRs, reviews, pendências, notificações, eventos de webhook e auditoria, com constraints nomeadas e IDs do GitHub e do Telegram em `bigint`. (#4)
+- Configuração por projeto e repositório prevista nas decisões: aprovações mínimas, responsável fixo pelo merge, aviso de review de time, título do PR nas mensagens e checks obrigatórios, todos com default conservador. (#4)
+- Migrations reversíveis, uma transação por migration, e os comandos `migration:create`, `migration:run`, `migration:revert` e `migration:show`. (#4)
+- Variáveis de conexão do PostgreSQL validadas no boot (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_POOL_SIZE`). (#4)
+- Testes de integração com PostgreSQL real e CI rodando `run → revert até o fim → run` pela CLI e as migrations a partir da imagem Docker. (#4)
+- `docs/database.md` com modelo, retenção por tabela, convenções, receita e checklist de revisão de migration. (#4)
 
 ### Changed
 
