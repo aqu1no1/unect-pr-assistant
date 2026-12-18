@@ -1,0 +1,24 @@
+{
+	"total_count": 3,
+	"check_runs": [
+		{
+			"id": 4003,
+			"head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name": "build",
+			"status": "in_progress",
+			"conclusion": null,
+			"started_at": "2026-12-02T09:00:00Z",
+			"completed_at": "2026-12-02T09:05:00Z",
+			"output": {
+				"title": "Sa\u00edda",
+				"summary": "Log de CI que n\u00e3o deve ser guardado",
+				"text": "linha 1\nlinha 2",
+				"annotations_count": 0
+			},
+			"app": {
+				"id": 15368,
+				"slug": "github-actions"
+			}
+		}
+	]
+}

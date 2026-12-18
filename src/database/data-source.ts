@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import { validateEnv } from '@/config/env.validation.js';
+import { validateDatabaseEnv } from '@/config/env.validation.js';
 import { createDataSourceOptions } from './data-source-options.js';
 
-export default new DataSource(createDataSourceOptions(validateEnv(process.env)));
+export default new DataSource(createDataSourceOptions(validateDatabaseEnv(process.env)));

@@ -1,12 +1,9 @@
 import { join } from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
-import type { EnvironmentVariables } from '@/config/env.validation.js';
+import type { DatabaseEnvironmentVariables } from '@/config/env.validation.js';
 import { ENTITIES } from './entities.js';
 
-export type DatabaseEnv = Pick<
-	EnvironmentVariables,
-	'POSTGRES_HOST' | 'POSTGRES_PORT' | 'POSTGRES_USER' | 'POSTGRES_PASSWORD' | 'POSTGRES_DB' | 'POSTGRES_POOL_SIZE'
->;
+export type DatabaseEnv = DatabaseEnvironmentVariables;
 
 export const MIGRATIONS_GLOB = join(import.meta.dirname, 'migrations', '*.js');
 

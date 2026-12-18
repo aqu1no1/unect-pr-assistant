@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DataSource, type MigrationInterface } from 'typeorm';
-import { validateEnv, type EnvironmentVariables } from '@/config/env.validation.js';
+import { validateDatabaseEnv } from '@/config/env.validation.js';
 import { createDataSourceOptions, type DatabaseEnv } from '@/database/data-source-options.js';
 
 const MIGRATIONS_DIR = resolve('src/database/migrations');
@@ -10,14 +10,14 @@ const DATABASE_NAME_PATTERN = /^[a-z0-9_]+$/;
 
 type MigrationClass = new () => MigrationInterface;
 
-export function loadTestEnv(): EnvironmentVariables {
+export function loadTestEnv(): DatabaseEnv {
 	if (existsSync('.env')) {
 		process.loadEnvFile('.env');
 	}
-	return validateEnv({ ...process.env, NODE_ENV: 'test', PORT: '3000' });
+	return validateDatabaseEnv(process.env);
 }
 
-export function testDatabaseName(env: EnvironmentVariables): string {
+export function testDatabaseName(env: DatabaseEnv): string {
 	const name = `${env.POSTGRES_DB}_test`;
 	if (!DATABASE_NAME_PATTERN.test(name)) {
 		throw new Error(`Nome de banco de teste inválido: ${name}`);
@@ -44,7 +44,7 @@ async function loadMigrations(): Promise<MigrationClass[]> {
 		.filter(isMigrationClass);
 }
 
-function testDatabaseEnv(env: EnvironmentVariables): DatabaseEnv {
+function testDatabaseEnv(env: DatabaseEnv): DatabaseEnv {
 	return {
 		POSTGRES_HOST: env.POSTGRES_HOST,
 		POSTGRES_PORT: env.POSTGRES_PORT,

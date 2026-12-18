@@ -1,0 +1,43 @@
+[
+	{
+		"id": 80,
+		"node_id": "PRR_1",
+		"user": {
+			"login": "revisora",
+			"id": 42,
+			"type": "User"
+		},
+		"body": "Coment\u00e1rio sigiloso com trecho de c\u00f3digo: const segredo = 1",
+		"state": "CHANGES_REQUESTED",
+		"html_url": "https://github.com/acme/api/pull/7#pullrequestreview-80",
+		"commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"submitted_at": "2026-12-02T09:00:00Z",
+		"author_association": "MEMBER"
+	},
+	{
+		"id": 81,
+		"node_id": "PRR_2",
+		"user": {
+			"login": "revisor",
+			"id": 43,
+			"type": "User"
+		},
+		"body": "",
+		"state": "APPROVED",
+		"html_url": "https://github.com/acme/api/pull/7#pullrequestreview-81",
+		"commit_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+		"submitted_at": "2026-12-02T10:00:00Z",
+		"author_association": "MEMBER"
+	},
+	{
+		"id": 82,
+		"node_id": "PRR_3",
+		"user": null,
+		"body": "",
+		"state": "COMMENTED",
+		"html_url": "https://github.com/acme/api/pull/7#pullrequestreview-82",
+		"commit_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+		"submitted_at": "2026-12-02T11:00:00Z",
+		"author_association": "NONE"
+	}
+]

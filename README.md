@@ -47,11 +47,18 @@ curl http://localhost:3000/health
 | `NODE_ENV` | sim | `development`, `test` ou `production` |
 | `PORT` | sim | Porta HTTP da API |
 | `LOG_LEVEL` | não | `fatal`, `error`, `warn`, `info` (padrão), `debug`, `trace` ou `silent` |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID` | sim | App ID e ID da instalação da GitHub App |
+| `GITHUB_APP_PRIVATE_KEY` | sim | Chave privada da App (PEM, quebras de linha reais ou `\n`) |
+| `GITHUB_API_URL` | não | Padrão `https://api.github.com` |
+| `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
+| `GITHUB_REQUEST_TIMEOUT_MS` | não | Tempo máximo de cada requisição ao GitHub, de 1000 a 60000 (padrão `10000`) |
 | `POSTGRES_HOST` | sim | Host do PostgreSQL |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim | Credenciais e banco do PostgreSQL (o Compose usa as mesmas) |
 | `POSTGRES_PORT` | não | Porta do PostgreSQL (padrão `5432`) |
 | `POSTGRES_POOL_SIZE` | não | Conexões no pool (padrão `10`) |
 | `REDIS_PORT` | não | Porta local do Redis publicada em `127.0.0.1` |
+
+Permissões da App, eventos de webhook e como gerar a chave: [docs/github-app.md](docs/github-app.md).
 
 A aplicação valida as variáveis no boot e não sobe se alguma obrigatória estiver ausente ou inválida. O `.env.example` só tem valores fictícios; o `.env` não é versionado.
 
@@ -83,6 +90,7 @@ src/
   config/            validação das variáveis de ambiente
   logger/            configuração do Pino e mascaramento
   health/            GET /health
+  github/            leitura do GitHub como GitHub App (porta + adapter Octokit)
   database/          DataSource, módulo do TypeORM e migrations
   <domínio>/         entities e enums (users, projects, repositories, pull-requests, ...)
 test/                testes e2e e de integração

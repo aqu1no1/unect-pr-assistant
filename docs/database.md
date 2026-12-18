@@ -27,7 +27,7 @@ A aplicação e a CLI montam as opções pela mesma função, `createDataSourceO
 | `POSTGRES_DB` | sim | — |
 | `POSTGRES_POOL_SIZE` | não | `10` (de 1 a 100) |
 
-As variáveis são validadas no boot junto com as demais. A CLI de migrations valida as mesmas variáveis antes de conectar.
+As variáveis são validadas no boot junto com as demais. A CLI de migrations e os testes de integração validam só essas variáveis (`validateDatabaseEnv`), então rodar migrations não exige as credenciais da GitHub App.
 
 ## Modelo
 
