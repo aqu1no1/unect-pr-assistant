@@ -33,12 +33,23 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       POSTGRES_HOST: 127.0.0.1
       POSTGRES_PORT: "5432"
       POSTGRES_USER: unect
       POSTGRES_PASSWORD: ci-only-password
       POSTGRES_DB: unect_pr_assistant
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: "6379"
     steps:
       - name: Checkout
         uses: actions/checkout@v7

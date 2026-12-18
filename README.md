@@ -56,7 +56,15 @@ curl http://localhost:3000/health
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim | Credenciais e banco do PostgreSQL (o Compose usa as mesmas) |
 | `POSTGRES_PORT` | não | Porta do PostgreSQL (padrão `5432`) |
 | `POSTGRES_POOL_SIZE` | não | Conexões no pool (padrão `10`) |
-| `REDIS_PORT` | não | Porta local do Redis publicada em `127.0.0.1` |
+| `QUEUES_ENABLED` | não | `true` (padrão) ou `false`: liga as filas e o Redis; `false` só fora de produção (testes) |
+| `REDIS_HOST` | sim, com filas ligadas | Host do Redis |
+| `REDIS_PORT` | não | Porta do Redis (padrão `6379`); o Compose publica nela em `127.0.0.1` |
+| `REDIS_PASSWORD` | não | Senha do Redis |
+| `REDIS_DB` | não | Banco lógico do Redis, de 0 a 15 (padrão `0`) |
+| `REDIS_KEY_PREFIX` | não | Prefixo das chaves e filas no Redis, por ambiente (padrão `unect-pr-assistant`) |
+| `QUEUE_JOB_ATTEMPTS` | não | Tentativas por job, de 1 a 20 (padrão `5`) |
+| `QUEUE_BACKOFF_DELAY_MS` | não | Atraso base do backoff exponencial entre tentativas (padrão `2000`) |
+| `GITHUB_EVENTS_CONCURRENCY`, `PR_SYNC_CONCURRENCY`, `NOTIFICATIONS_CONCURRENCY` | não | Jobs simultâneos por worker, de 1 a 50 (padrão `5`, `2` e `1`) |
 
 Permissões da App, eventos de webhook e como gerar a chave: [docs/github-app.md](docs/github-app.md).
 
@@ -74,11 +82,13 @@ A aplicação valida as variáveis no boot e não sobe se alguma obrigatória es
 | `pnpm typecheck` | Checagem de tipos sem emitir arquivos |
 | `pnpm test` / `pnpm test:cov` | Testes unitários (`src/**/*.spec.ts`) |
 | `pnpm test:e2e` | Testes e2e (`test/**/*.e2e-spec.ts`), com PostgreSQL no ar |
-| `pnpm test:int` | Testes de integração com PostgreSQL real (`test/**/*.int-spec.ts`) |
+| `pnpm test:int` | Testes de integração com PostgreSQL e Redis reais (`test/**/*.int-spec.ts`) |
 | `pnpm migration:create <Nome>` | Cria uma migration nova |
 | `pnpm migration:run` / `migration:revert` / `migration:show` | Aplica as pendentes / desfaz a última / lista o estado |
 
 Modelo, convenções de migration, retenção e deploy das migrations: [docs/database.md](docs/database.md).
+
+Filas, workers, retry, lock e reidratação: [docs/guias/filas-e-redis.md](docs/guias/filas-e-redis.md).
 
 ## Estrutura
 
@@ -92,6 +102,7 @@ src/
   health/            GET /health
   github/            leitura do GitHub como GitHub App (porta + adapter Octokit)
   database/          DataSource, módulo do TypeORM e migrations
+  queues/            Redis, BullMQ, lock por recurso e reidratação das filas
   <domínio>/         entities e enums (users, projects, repositories, pull-requests, ...)
 test/                testes e2e e de integração
 docs/                especificação e decisões
@@ -145,3 +156,4 @@ O release é manual e sai sempre da `main`:
 ## Documentação
 
 - [Especificação do MVP](docs/especificacao-mvp.md)
+- [Guia: filas e Redis](docs/guias/filas-e-redis.md)
