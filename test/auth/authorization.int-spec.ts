@@ -25,7 +25,7 @@ import { ALL_ROLES, GLOBAL_ROLES } from '@/auth/global-roles.js';
 import { ProjectResource } from '@/auth/project-resource.enum.js';
 import { User } from '@/users/entities/user.entity.js';
 import { UserRole } from '@/users/enums/user-role.enum.js';
-import { createTestDataSource, resetSchema } from '../database/test-database.js';
+import { createTestDataSource, resetSchema } from '@test/database/test-database.js';
 import { endMembership, saveMembership, saveUser, seedAccessFixture, type AccessFixture } from './access-fixtures.js';
 
 const TEST_USER_HEADER = 'x-test-user-id';

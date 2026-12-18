@@ -9,7 +9,7 @@ import { PullRequest } from '@/pull-requests/entities/pull-request.entity.js';
 import { User } from '@/users/entities/user.entity.js';
 import { UserRole } from '@/users/enums/user-role.enum.js';
 import { UserStatus } from '@/users/enums/user-status.enum.js';
-import { createTestDataSource, resetSchema } from '../database/test-database.js';
+import { createTestDataSource, resetSchema } from '@test/database/test-database.js';
 import {
 	endMembership,
 	saveMembership,
