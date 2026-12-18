@@ -5,6 +5,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { GithubModule } from './github/github.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LoggerModule } from './logger/logger.module.js';
+import { QueuesModule } from './queues/queues.module.js';
 
 @Module({
 	imports: [
@@ -12,6 +13,7 @@ import { LoggerModule } from './logger/logger.module.js';
 		LoggerModule,
 		DatabaseModule,
 		GithubModule,
+		QueuesModule.forRoot(),
 		HealthModule,
 	],
 })

@@ -23,7 +23,8 @@
 		"forceConsistentCasingInFileNames": true,
 		"types": ["vitest/globals", "node"],
 		"paths": {
-			"@/*": ["./src/*"]
+			"@/*": ["./src/*"],
+			"@test/*": ["./test/*"]
 		}
 	},
 	"include": ["src", "test", "vitest.config.ts"]

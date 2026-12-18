@@ -44,7 +44,7 @@ async function loadMigrations(): Promise<MigrationClass[]> {
 		.filter(isMigrationClass);
 }
 
-function testDatabaseEnv(env: DatabaseEnv): DatabaseEnv {
+export function testDatabaseEnv(env: DatabaseEnv): DatabaseEnv {
 	return {
 		POSTGRES_HOST: env.POSTGRES_HOST,
 		POSTGRES_PORT: env.POSTGRES_PORT,
