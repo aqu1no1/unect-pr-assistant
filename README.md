@@ -85,7 +85,6 @@ src/
   health/            GET /health
   database/          DataSource, módulo do TypeORM e migrations
   <domínio>/         entities e enums (users, projects, repositories, pull-requests, ...)
-scripts/             utilitários de desenvolvimento (criação de migration)
 test/                testes e2e e de integração
 docs/                especificação e decisões
 ```

@@ -86,9 +86,9 @@ Os prazos seguem as decisões D1 a D4 de [decisoes.md](decisoes.md). A limpeza a
 | `pnpm migration:show` | Compila e lista `[X]` aplicadas e `[ ]` pendentes |
 | `pnpm test:int` | Testes de integração contra o PostgreSQL |
 
-Os comandos de run, revert e show compilam antes e rodam a CLI do TypeORM sobre `dist/`, com as variáveis do `.env`.
+`pnpm migration:create` chama o `typeorm migration:create` da própria CLI, que gera o timestamp e o nome da classe, e depois formata o arquivo com o oxfmt. Os comandos de run, revert e show compilam antes e rodam a CLI do TypeORM (`pnpm typeorm`) sobre `dist/`, com as variáveis do `.env`.
 
-`pnpm migration:create` recusa nome fora do padrão. **Toda migration é criada por ele**, porque o timestamp define a ordem, e um timestamp inventado pode fazer a migration rodar antes de outra da qual ela depende.
+O nome segue o padrão verbo + alvo (ver Convenções), conferido na revisão. **Toda migration é criada por esse comando**, porque o timestamp define a ordem, e um timestamp inventado pode fazer a migration rodar antes de outra da qual ela depende.
 
 Os testes de integração usam o banco `<POSTGRES_DB>_test`, apagado e recriado a cada execução. O banco de desenvolvimento não é tocado.
 

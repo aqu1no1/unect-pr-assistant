@@ -15,7 +15,7 @@
 		"start:dev": "nest start --watch",
 		"start:debug": "nest start --debug --watch",
 		"start:prod": "node dist/main.js",
-		"lint": "oxlint --type-aware --deny-warnings src/ test/ scripts/",
+		"lint": "oxlint --type-aware --deny-warnings src/ test/",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"typecheck": "tsc --noEmit -p tsconfig.json",
@@ -24,10 +24,11 @@
 		"test:cov": "vitest run --coverage",
 		"test:e2e": "vitest run --config ./vitest.config.e2e.ts",
 		"test:int": "vitest run --config ./vitest.config.int.ts",
-		"migration:create": "node scripts/migration-create.ts",
-		"migration:run": "pnpm build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
-		"migration:revert": "pnpm build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js",
-		"migration:show": "pnpm build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:show -d dist/database/data-source.js"
+		"typeorm": "node --env-file-if-exists=.env node_modules/typeorm/cli.js",
+		"migration:create": "f() { typeorm migration:create src/database/migrations/$1 && oxfmt src/database/migrations/*-$1.ts; }; f",
+		"migration:run": "pnpm build && pnpm typeorm migration:run -d dist/database/data-source.js",
+		"migration:revert": "pnpm build && pnpm typeorm migration:revert -d dist/database/data-source.js",
+		"migration:show": "pnpm build && pnpm typeorm migration:show -d dist/database/data-source.js"
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.7.0",
