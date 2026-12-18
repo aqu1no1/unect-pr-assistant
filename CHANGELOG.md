@@ -27,6 +27,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Testes de integração com PostgreSQL real e CI rodando `run → revert até o fim → run` pela CLI e as migrations a partir da imagem Docker. (#4)
 - `docs/database.md` com modelo, retenção por tabela, convenções, receita e checklist de revisão de migration. (#4)
 
+### Changed
+
+- Um único `tsconfig.json` para build, typecheck e testes, e um único `vitest.config.ts` com os projetos `unit` e `e2e`. (#27)
+
 ### Security
 
 - Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)

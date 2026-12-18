@@ -26,7 +26,7 @@ RUN pnpm install --offline --frozen-lockfile --prod --ignore-scripts
 FROM store AS build
 COPY --from=manifest /manifest.json ./package.json
 RUN pnpm install --offline --frozen-lockfile --ignore-scripts
-COPY tsconfig.json tsconfig.build.json nest-cli.json ./
+COPY tsconfig.json nest-cli.json ./
 COPY src ./src
 RUN pnpm build
 
