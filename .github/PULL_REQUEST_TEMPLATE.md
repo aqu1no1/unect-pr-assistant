@@ -49,6 +49,7 @@ Marque uma opção:
 ### Código e arquitetura
 
 - [ ] Código segue as convenções do projeto e mantém responsabilidades modulares
+- [ ] Imports corretos: `@/` entre módulos de `src/`, `@test/` para `test/`, `./` só na mesma pasta ou subpastas, nunca `../`, e final `.js`
 - [ ] Integrações externas ficam atrás de ports/providers/adapters quando aplicável
 - [ ] Entradas e configurações são validadas; erros têm tratamento adequado
 - [ ] Não há console.log, código morto ou comentários desnecessários
