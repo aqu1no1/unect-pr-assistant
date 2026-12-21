@@ -46,6 +46,7 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 ### Changed
 
 - Um único `tsconfig.json` para build, typecheck e testes, e um único `vitest.config.ts` com os projetos `unit` e `e2e`. (#27)
+- O lint bloqueia imports com `../` (`no-restricted-imports`), e o README documenta o alias `@test/`. (#31)
 
 ### Security
 
