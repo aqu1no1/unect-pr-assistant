@@ -13,6 +13,7 @@ import {
 	Matches,
 	Max,
 	Min,
+	MinLength,
 	ValidateBy,
 	ValidateIf,
 	validateSync,
@@ -137,6 +138,10 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@Transform(toPem)
 	@IsPrivateKey()
 	GITHUB_APP_PRIVATE_KEY: string;
+
+	@IsString()
+	@MinLength(16)
+	GITHUB_WEBHOOK_SECRET: string;
 
 	@IsOptional()
 	@IsUrl({ protocols: ['https'], require_tld: false })

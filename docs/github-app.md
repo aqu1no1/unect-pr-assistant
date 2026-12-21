@@ -21,7 +21,7 @@ Permissões de organização e de conta: nenhuma.
 
 ## Eventos de webhook
 
-Assine só estes eventos (decisão G5). O processamento entra na issue do webhook.
+Assine só estes eventos (decisão G5). Como cada entrega é validada e processada: [guias/webhooks.md](guias/webhooks.md).
 
 - `pull_request`
 - `pull_request_review`
@@ -29,21 +29,23 @@ Assine só estes eventos (decisão G5). O processamento entra na issue do webhoo
 - `check_suite`
 - `check_run`
 - `status`
-- `installation_repositories`
+- `installation_repositories` (registrado como ignorado: repositório só entra por cadastro, decisão G2)
 
 ## Criar a App e configurar o sistema
 
 1. Em **Settings → Developer settings → GitHub Apps → New GitHub App** da organização, marque as permissões e os eventos acima.
 2. Em **Where can this GitHub App be installed?**, escolha **Only on this account**.
-3. Gere uma **private key** (arquivo `.pem`) e anote o **App ID**.
-4. Instale a App só nos repositórios do piloto (decisão G2) e anote o **installation ID**, que é o número no fim da URL da instalação.
-5. Preencha as variáveis:
+3. Em **Webhook**, marque **Active** e preencha a **Webhook URL** com `https://<domínio>/webhooks/github`. Gere o **Webhook secret** com `openssl rand -hex 32`. Se a App pedir o **Content type**, use `application/json`.
+4. Gere uma **private key** (arquivo `.pem`) e anote o **App ID**.
+5. Instale a App só nos repositórios do piloto (decisão G2) e anote o **installation ID**, que é o número no fim da URL da instalação.
+6. Preencha as variáveis:
 
 | Variável | Obrigatória | Descrição |
 |---|---|---|
 | `GITHUB_APP_ID` | sim | App ID |
 | `GITHUB_APP_INSTALLATION_ID` | sim | ID da instalação na organização (decisão G1) |
 | `GITHUB_APP_PRIVATE_KEY` | sim | Conteúdo do `.pem`. Aceita quebras de linha reais ou escritas como `\n` |
+| `GITHUB_WEBHOOK_SECRET` | sim | O mesmo segredo configurado na App, com pelo menos 16 caracteres |
 | `GITHUB_API_URL` | não | Padrão `https://api.github.com`; só HTTPS |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true` (decisão G4) |
 

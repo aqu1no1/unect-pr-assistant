@@ -11,6 +11,6 @@ export abstract class ResourceLock {
 	abstract runExclusive<T>(key: string, action: () => Promise<T>): Promise<T>;
 }
 
-export function pullRequestLockKey(pullRequestId: string): string {
-	return `lock:pr-${pullRequestId}`;
+export function pullRequestLockKey(repositoryId: string, number: number): string {
+	return `lock:pr-${repositoryId}-${number}`;
 }

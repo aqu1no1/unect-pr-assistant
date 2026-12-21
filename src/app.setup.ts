@@ -1,6 +1,8 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { raw } from 'express';
 import { Logger } from 'nestjs-pino';
+import { GITHUB_WEBHOOK_BODY_LIMIT, GITHUB_WEBHOOK_ROUTE } from './webhooks/github-webhook.constants.js';
 
 export const GLOBAL_PREFIX = 'api';
 
@@ -9,8 +11,9 @@ export const JSON_BODY_LIMIT = '1mb';
 export function configureApp(app: NestExpressApplication): void {
 	app.useLogger(app.get(Logger));
 	app.disable('x-powered-by');
+	app.use(`/${GITHUB_WEBHOOK_ROUTE}`, raw({ type: 'application/json', limit: GITHUB_WEBHOOK_BODY_LIMIT }));
 	app.useBodyParser('json', { limit: JSON_BODY_LIMIT });
-	app.setGlobalPrefix(GLOBAL_PREFIX, { exclude: ['health'] });
+	app.setGlobalPrefix(GLOBAL_PREFIX, { exclude: ['health', GITHUB_WEBHOOK_ROUTE] });
 	app.useGlobalPipes(
 		new ValidationPipe({
 			whitelist: true,

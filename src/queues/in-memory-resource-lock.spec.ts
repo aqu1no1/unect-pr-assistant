@@ -31,8 +31,8 @@ describe('InMemoryResourceLock', () => {
 		const lock = new InMemoryResourceLock();
 
 		const results = await Promise.all([
-			lock.runExclusive(pullRequestLockKey('1'), () => Promise.resolve(1)),
-			lock.runExclusive(pullRequestLockKey('2'), () => Promise.resolve(2)),
+			lock.runExclusive(pullRequestLockKey('repo', 1), () => Promise.resolve(1)),
+			lock.runExclusive(pullRequestLockKey('repo', 2), () => Promise.resolve(2)),
 		]);
 
 		expect(results).toEqual([1, 2]);
@@ -41,6 +41,6 @@ describe('InMemoryResourceLock', () => {
 
 describe('pullRequestLockKey', () => {
 	it('usa - como separador do ID', () => {
-		expect(pullRequestLockKey('0190')).toBe('lock:pr-0190');
+		expect(pullRequestLockKey('0190', 7)).toBe('lock:pr-0190-7');
 	});
 });

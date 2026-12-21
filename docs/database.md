@@ -37,6 +37,7 @@ erDiagram
     projects ||--o{ project_members : "tem"
     projects ||--o{ repositories : "agrupa"
     repositories ||--o{ pull_requests : "recebe"
+    repositories |o--o{ webhook_events : "origina"
     pull_requests ||--o{ reviews : "recebe"
     pull_requests ||--o{ pending_actions : "gera"
     users |o--o{ pending_actions : "responde por"
@@ -51,11 +52,11 @@ erDiagram
 | `projects` | Nome, status (`ACTIVE`, `ARCHIVED`) e a configuração das decisões M1, R1, R2 e T3: aprovações mínimas (1 a 10, padrão 1), responsável fixo pelo merge (vazio = autor do PR), aviso de review pedida a time (desligado) e título do PR nas mensagens (desligado) | `name` | Responsável pelo merge apagado: `SET NULL`, e o merge volta para o autor |
 | `project_members` | Vínculo usuário ↔ projeto, status (`ACTIVE`, `ENDED`), início e fim | Um vínculo `ACTIVE` por usuário e projeto | Projeto ou usuário apagado: `CASCADE` |
 | `repositories` | ID do repositório e da instalação no GitHub, nome completo e os checks obrigatórios da decisão M2 (até 50; lista vazia = todos os checks do commit) | `github_repository_id` | Projeto com repositório não pode ser apagado: `RESTRICT` |
-| `pull_requests` | Número, título, autor, estado, draft, `head_sha`, mergeable, datas, `last_synced_at` | `repository_id` + `number` | Repositório apagado: `CASCADE` |
+| `pull_requests` | Número, título, autor, estado, draft, `head_sha`, mergeable, datas, `last_synced_at` e `github_updated_at` (data do GitHub, para recusar dado mais antigo) | `repository_id` + `number` | Repositório apagado: `CASCADE` |
 | `reviews` | Estado da review de cada revisor por PR e ciclo, `commit_id`, data | `pull_request_id` + `reviewer_github_user_id` + `cycle` | PR apagado: `CASCADE` |
 | `pending_actions` | Pendência: PR, responsável (usuário ou time do GitHub, com o usuário interno quando cadastrado), tipo, ciclo, desde quando, status | `dedup_key` | PR apagado: `CASCADE`; usuário apagado: `SET NULL` |
 | `notifications` | Aviso enviado ou tentado: pendência, destinatário, status, tentativas, código do último erro | `dedup_key` | Pendência ou destinatário apagado: `CASCADE` |
-| `webhook_events` | Entrega do GitHub: `delivery_id`, evento, ação, status, datas | `delivery_id` | — |
+| `webhook_events` | Entrega do GitHub: `delivery_id`, evento, ação, repositório, número do PR, `head_sha`, status, datas | `delivery_id` | Repositório apagado: `SET NULL` |
 | `audit_logs` | Quem fez o quê, em qual recurso, quando, com metadados sanitizados | — | Usuário apagado: `SET NULL` (o registro fica) |
 
 Os IDs do GitHub e do Telegram ficam em `bigint` e chegam ao TypeScript como `string`. Eles passam de 2⁵³, e como `number` perderiam precisão.
@@ -158,3 +159,4 @@ O CI roda o mesmo comando sobre a imagem gerada, contra um PostgreSQL vazio.
 | Migration | O que se perde no `down` |
 |---|---|
 | Todas as `Create*Table` iniciais | A tabela inteira e os dados dela. Use só em ambiente sem dados que importem |
+| `AddPullRequestTargetToWebhookEvents` | O PR de origem das entregas (repositório, número e `head_sha`) e o `github_updated_at` dos PRs. Entrega ainda `RECEIVED` seria ignorada depois de um novo `up` |

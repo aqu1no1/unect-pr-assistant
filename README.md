@@ -38,7 +38,7 @@ A API sobe em `http://localhost:3000`:
 curl http://localhost:3000/health
 ```
 
-`GET /health` fica na raiz; as demais rotas ficam sob `/api`.
+`GET /health` e `POST /webhooks/github` ficam na raiz; as demais rotas ficam sob `/api`.
 
 ## Variáveis de ambiente
 
@@ -49,6 +49,7 @@ curl http://localhost:3000/health
 | `LOG_LEVEL` | não | `fatal`, `error`, `warn`, `info` (padrão), `debug`, `trace` ou `silent` |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID` | sim | App ID e ID da instalação da GitHub App |
 | `GITHUB_APP_PRIVATE_KEY` | sim | Chave privada da App (PEM, quebras de linha reais ou `\n`) |
+| `GITHUB_WEBHOOK_SECRET` | sim | Segredo do webhook da App, com pelo menos 16 caracteres |
 | `GITHUB_API_URL` | não | Padrão `https://api.github.com` |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
 | `GITHUB_REQUEST_TIMEOUT_MS` | não | Tempo máximo de cada requisição ao GitHub, de 1000 a 60000 (padrão `10000`) |
@@ -161,3 +162,4 @@ O release é manual e sai sempre da `main`:
 - [Ciclo da request](docs/guias/ciclo-da-request.md)
 - [Autorização](docs/guias/autorizacao.md)
 - [Guia: filas e Redis](docs/guias/filas-e-redis.md)
+- [Guia: webhook do GitHub](docs/guias/webhooks.md)
