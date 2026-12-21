@@ -90,6 +90,7 @@ src/
   config/            validação das variáveis de ambiente
   logger/            configuração do Pino e mascaramento
   health/            GET /health
+  auth/              papéis, guards globais e política central de acesso
   github/            leitura do GitHub como GitHub App (porta + adapter Octokit)
   database/          DataSource, módulo do TypeORM e migrations
   <domínio>/         entities e enums (users, projects, repositories, pull-requests, ...)
@@ -145,3 +146,5 @@ O release é manual e sai sempre da `main`:
 ## Documentação
 
 - [Especificação do MVP](docs/especificacao-mvp.md)
+- [Ciclo da request](docs/guias/ciclo-da-request.md)
+- [Autorização](docs/guias/autorizacao.md)

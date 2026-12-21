@@ -30,6 +30,11 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Paginação completa, timeout por requisição, retentativa em rate limit (`Retry-After` e `X-RateLimit-Reset`), secondary rate limit devolvido como `RATE_LIMITED` para a fila reagendar, e indisponibilidade com backoff exponencial e jitter, limite de 4 tentativas, ETag com `If-None-Match` e erros normalizados (`NOT_FOUND`, `FORBIDDEN`, `RATE_LIMITED`, `UNAVAILABLE`, `UNEXPECTED`). (#6)
 - Variáveis `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_API_URL`, `GITHUB_READ_BRANCH_RULES` e `GITHUB_REQUEST_TIMEOUT_MS` validadas no boot; a chave privada inválida impede o boot sem aparecer na mensagem. (#6)
 - `docs/github-app.md` com permissões mínimas, eventos de webhook e configuração da App. (#6)
+- Autorização deny-by-default com guards globais: rota sem `@Public()` nem `@Roles()` é negada, usuário inativo é negado em toda rota com papel e `@CurrentUser()` entrega o usuário autenticado. (#5)
+- Política central de acesso (`AccessPolicy`): assessor vê só projetos com vínculo ativo, gerente e diretor veem todos os projetos ativos; projeto, repositório, PR e pendência são resolvidos pelo registro persistido e o proibido responde `404` igual ao inexistente. (#5)
+- Filtro de escopo dentro da query (`scopeToProjects`), aplicado antes de paginação e contagem. (#5)
+- Revalidação antes do envio de avisos (`canDeliverNotification`, `canReceivePendingActionNotice`): vínculo encerrado ou usuário inativo deixa de receber na hora, inclusive avisos já enfileirados. (#5)
+- Guias `docs/guias/ciclo-da-request.md` e `docs/guias/autorizacao.md`. (#5)
 
 ### Changed
 
