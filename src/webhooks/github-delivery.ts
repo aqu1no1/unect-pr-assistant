@@ -48,7 +48,14 @@ function pullRequestNumber(value: unknown): number | null {
 		: null;
 }
 
+export function isSupportedEvent(event: string): event is GithubEvent {
+	return Object.values<string>(GithubEvent).includes(event);
+}
+
 function headSha(event: string, payload: unknown): unknown {
+	if (!isSupportedEvent(event)) {
+		return undefined;
+	}
 	switch (event) {
 		case GithubEvent.CHECK_RUN:
 			return read(payload, 'check_run', 'head_sha');
@@ -59,10 +66,6 @@ function headSha(event: string, payload: unknown): unknown {
 		default:
 			return read(payload, 'pull_request', 'head', 'sha');
 	}
-}
-
-export function isSupportedEvent(event: string): boolean {
-	return Object.values<string>(GithubEvent).includes(event);
 }
 
 export function readDeliveryHeaders(headers: HeaderReader): GithubDeliveryHeaders {
