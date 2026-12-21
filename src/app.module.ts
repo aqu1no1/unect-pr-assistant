@@ -7,6 +7,9 @@ import { GithubModule } from './github/github.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LoggerModule } from './logger/logger.module.js';
 import { QueuesModule } from './queues/queues.module.js';
+import { GithubEventProcessingService } from './webhooks/github-event-processing.service.js';
+import { GithubEventsWorkerModule } from './webhooks/github-events-worker.module.js';
+import { WebhooksModule } from './webhooks/webhooks.module.js';
 
 @Module({
 	imports: [
@@ -16,6 +19,11 @@ import { QueuesModule } from './queues/queues.module.js';
 		AuthModule,
 		GithubModule,
 		QueuesModule.forRoot(),
+		WebhooksModule,
+		GithubEventsWorkerModule.register({
+			imports: [WebhooksModule],
+			handler: { useExisting: GithubEventProcessingService },
+		}),
 		HealthModule,
 	],
 })

@@ -409,7 +409,7 @@ class PullRequestHandler implements GithubEventHandler {
 	constructor(private readonly lock: ResourceLock) {}
 
 	process(webhookEventId: string): Promise<void> {
-		return this.lock.runExclusive(pullRequestLockKey('pr-compartilhado'), async () => {
+		return this.lock.runExclusive(pullRequestLockKey('repo-compartilhado', 1), async () => {
 			serialized.active += 1;
 			serialized.maxActive = Math.max(serialized.maxActive, serialized.active);
 			await sleep(150);
@@ -437,7 +437,7 @@ describe('Processamento serializado por PR', () => {
 		const client = await connectRedis({ ...redisConnection(), keyPrefix: KEY_PREFIX });
 		try {
 			const lock = new RedisResourceLock(client);
-			const key = pullRequestLockKey(randomUUID());
+			const key = pullRequestLockKey(randomUUID(), 1);
 			let release: (() => void) | undefined;
 			const holder = lock.runExclusive(
 				key,

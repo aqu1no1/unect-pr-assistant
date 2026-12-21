@@ -38,7 +38,7 @@ A API sobe em `http://localhost:3000`:
 curl http://localhost:3000/health
 ```
 
-`GET /health` fica na raiz; as demais rotas ficam sob `/api`.
+`GET /health` e `POST /webhooks/github` ficam na raiz; as demais rotas ficam sob `/api`.
 
 ## Variáveis de ambiente
 
@@ -50,6 +50,7 @@ curl http://localhost:3000/health
 | `TZ` | não | Fuso horário do processo, com nome IANA (padrão `America/Sao_Paulo`). `SAO_PAULO` não é um nome válido e impede o boot |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID` | sim | App ID e ID da instalação da GitHub App |
 | `GITHUB_APP_PRIVATE_KEY` | sim | Chave privada da App (PEM, quebras de linha reais ou `\n`) |
+| `GITHUB_WEBHOOK_SECRET` | sim | Segredo do webhook da App, com pelo menos 16 caracteres |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
 | `POSTGRES_HOST` | sim | Host do PostgreSQL |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim | Credenciais e banco do PostgreSQL (o Compose usa as mesmas) |
@@ -168,3 +169,4 @@ O release é manual e sai sempre da `main`:
 - [Ciclo da request](docs/guias/ciclo-da-request.md)
 - [Autorização](docs/guias/autorizacao.md)
 - [Guia: filas e Redis](docs/guias/filas-e-redis.md)
+- [Guia: webhook do GitHub](docs/guias/webhooks.md)

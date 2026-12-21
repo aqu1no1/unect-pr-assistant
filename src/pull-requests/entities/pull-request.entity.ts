@@ -66,6 +66,9 @@ export class PullRequest {
 	@Column({ name: 'merged_at', type: 'timestamptz', nullable: true })
 	mergedAt: Date | null;
 
+	@Column({ name: 'github_updated_at', type: 'timestamptz', nullable: true })
+	githubUpdatedAt: Date | null;
+
 	@Column({ name: 'last_synced_at', type: 'timestamptz' })
 	lastSyncedAt: Date;
 

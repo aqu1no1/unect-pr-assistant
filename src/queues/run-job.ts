@@ -4,7 +4,7 @@ import { ResourceLockedError } from './resource-lock.js';
 
 export const LOCKED_RETRY_DELAY_MS = 1_000;
 
-function rescheduleDelayMs(error: unknown): number | null {
+export function rescheduleDelayMs(error: unknown): number | null {
 	if (error instanceof ResourceLockedError) {
 		return LOCKED_RETRY_DELAY_MS;
 	}

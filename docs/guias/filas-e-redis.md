@@ -111,7 +111,7 @@ A issue que implementa a regra registra o worker no `AppModule`, apontando o han
 ```ts
 GithubEventsWorkerModule.register({
 	imports: [WebhooksModule],
-	handler: { useExisting: WebhookProcessingService },
+	handler: { useExisting: GithubEventProcessingService },
 }),
 ```
 
@@ -143,12 +143,13 @@ Dois jobs diferentes (um webhook e uma reconciliação, ou dois webhooks) podem 
 ```ts
 constructor(private readonly lock: ResourceLock) {}
 
-await this.lock.runExclusive(pullRequestLockKey(pullRequest.id), async () => {
-	await this.applyEvent(pullRequest, event);
+await this.lock.runExclusive(pullRequestLockKey(repository.id, number), async () => {
+	await this.save(repository.id, await this.github.getPullRequest(ref, number));
 });
 ```
 
-- `ResourceLock` é global. Com as filas ligadas, é o `RedisResourceLock`: `SET <prefixo>:lock:pr-<id> <token> EX 120 NX`, atômico entre réplicas, liberado por um script que só apaga a chave se o token ainda for o seu.
+- A chave usa repositório e número, e não o ID do PR, porque o primeiro webhook chega antes de o PR existir no banco.
+- `ResourceLock` é global. Com as filas ligadas, é o `RedisResourceLock`: `SET <prefixo>:lock:pr-<repositoryId>-<número> <token> EX 120 NX`, atômico entre réplicas, liberado por um script que só apaga a chave se o token ainda for o seu.
 - Se outro job tem o lock, `runExclusive` lança `ResourceLockedError` e o worker adia o job em 1 s. A ação nunca roda pela metade em paralelo.
 - O TTL de 120 s solta o lock de uma réplica que morreu no meio. Uma ação travada precisa terminar bem antes disso.
 - O mesmo `SET ... NX` serve para deduplicação curta e para rotinas `@Cron` que precisam rodar uma vez no cluster (#8, #14).
