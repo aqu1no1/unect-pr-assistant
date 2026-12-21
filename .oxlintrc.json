@@ -32,6 +32,17 @@
 			{
 				"allow": ["reflect-metadata"]
 			}
+		],
+		"no-restricted-imports": [
+			"error",
+			{
+				"patterns": [
+					{
+						"group": ["../*", "../**"],
+						"message": "Use o alias @/ (src) ou @test/ (test) em vez de ../."
+					}
+				]
+			}
 		]
 	},
 	"ignorePatterns": ["dist", "coverage", "node_modules"]

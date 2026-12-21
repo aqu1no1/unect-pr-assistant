@@ -113,10 +113,11 @@ docs/                especificação e decisões
 
 - Entre módulos, use o alias `@/` apontando para `src/`: `import { Environment } from '@/config/environment.enum.js';`.
 - Dentro do mesmo módulo (mesma pasta ou subpastas), use caminho relativo: `import { HealthController } from './health.controller.js';`.
-- Nunca use `../` para sair da pasta: troque por `@/`.
+- Em `test/`, use o alias `@test/` para os helpers de outra pasta: `import { createTestDataSource } from '@test/database/test-database.js';`. O código de `src/` não importa de `test/`.
+- Nunca use `../` para sair da pasta: troque por `@/` ou `@test/`. O `pnpm lint` bloqueia (`no-restricted-imports`).
 - Como o projeto é ESM, o import termina em `.js` mesmo apontando para um arquivo `.ts`.
 
-O alias é declarado em `paths` no `tsconfig.json`. O build usa o SWC do Nest (`nest-cli.json`, com typecheck do `tsc`), que reescreve `@/` para caminhos relativos no `dist`, inclusive em `pnpm start:dev`. O Vitest resolve o alias pelo `resolve.tsconfigPaths`.
+Os aliases são declarados em `paths` no `tsconfig.json`. O build usa o SWC do Nest (`nest-cli.json`, com typecheck do `tsc`), que reescreve `@/` para caminhos relativos no `dist`, inclusive em `pnpm start:dev`. O Vitest resolve os aliases pelo `resolve.tsconfigPaths`.
 
 ## Imagem Docker
 
