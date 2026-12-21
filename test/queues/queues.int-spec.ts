@@ -328,11 +328,13 @@ describe('Filas com Redis e PostgreSQL reais', () => {
 			await markProcessed(call.id);
 		});
 		await startApp({ githubEvents: { useValue: handler } });
-		await waitFor(() => handler.calls.length === events.length);
+		await waitFor(
+			async () =>
+				(await dataSource.getRepository(WebhookEvent).countBy({ status: WebhookEventStatus.PROCESSED })) ===
+				events.length,
+		);
 
 		expect(handler.calls.map((call) => call.id).toSorted()).toEqual(events.map((event) => event.id).toSorted());
-		const statuses = await dataSource.getRepository(WebhookEvent).find({ select: { status: true } });
-		expect(statuses.every((event) => event.status === WebhookEventStatus.PROCESSED)).toBe(true);
 	});
 
 	it('retoma depois do restart os jobs que ficaram na fila', async () => {
