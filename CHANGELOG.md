@@ -45,6 +45,9 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - `POST /webhooks/github`: assinatura HMAC-SHA256 sobre o corpo cru, limite de 1 MB, entrega única por `delivery_id` e gravada antes do `202`; evento, instalação ou repositório fora do escopo fica registrado como ignorado. Exige a variável nova `GITHUB_WEBHOOK_SECRET`. (#7)
 - Processamento das entregas: o worker consulta o estado atual do PR no GitHub e não deixa dado antigo sobrescrever o mais novo. (#7)
 - Migration `AddPullRequestTargetToWebhookEvents` e guia `docs/guias/webhooks.md`. (#7)
+- Reconciliação periódica de PRs, com um agendamento só no cluster e um job por repositório: PR ausente da lista só fecha depois de confirmado, e falha marca o repositório como desatualizado (`stale_since`) sem apagar nada. (#8)
+- `mergeable` ainda não calculado pelo GitHub fica como desconhecido e é reconsultado até 3 vezes. (#8)
+- Variáveis `RECONCILE_INTERVAL_MINUTES` e `GITHUB_RATE_LIMIT_RESERVE_RATIO`, migration `AddSyncStatusToRepositories` e guia `docs/guias/rotinas-periodicas.md`. (#8)
 
 ### Changed
 

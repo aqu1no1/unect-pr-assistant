@@ -42,7 +42,7 @@ describe('validateEnv', () => {
 		expect(env.LOG_LEVEL).toBe('debug');
 	});
 
-	it('usa os padrões de nível de log, fuso horário e leitura de regras de branch', () => {
+	it('usa os padrões de nível de log, fuso horário, regras de branch e reconciliação', () => {
 		const env = validateEnv({
 			NODE_ENV: 'production',
 			PORT: '8080',
@@ -60,6 +60,8 @@ describe('validateEnv', () => {
 		expect(env.LOG_LEVEL).toBe('info');
 		expect(env.TZ).toBe('America/Sao_Paulo');
 		expect(env.GITHUB_READ_BRANCH_RULES).toBe(false);
+		expect(env.GITHUB_RATE_LIMIT_RESERVE_RATIO).toBe(0.1);
+		expect(env.RECONCILE_INTERVAL_MINUTES).toBe(15);
 	});
 
 	it('converte os IDs da GitHub App para número', () => {
@@ -139,6 +141,8 @@ describe('validateEnv', () => {
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: '' }],
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: 'curto' }],
 		['GITHUB_READ_BRANCH_RULES', { ...validEnv, GITHUB_READ_BRANCH_RULES: 'sim' }],
+		['GITHUB_RATE_LIMIT_RESERVE_RATIO', { ...validEnv, GITHUB_RATE_LIMIT_RESERVE_RATIO: '1' }],
+		['RECONCILE_INTERVAL_MINUTES', { ...validEnv, RECONCILE_INTERVAL_MINUTES: '0' }],
 		['POSTGRES_HOST', { ...validEnv, POSTGRES_HOST: '' }],
 		['POSTGRES_PORT', { ...validEnv, POSTGRES_PORT: '0' }],
 		['QUEUES_ENABLED', { ...validEnv, QUEUES_ENABLED: 'sim' }],

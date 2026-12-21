@@ -8,6 +8,7 @@ function setup() {
 	const handler = {
 		reconcileAll: vi.fn<PrSyncHandler['reconcileAll']>().mockResolvedValue(undefined),
 		reconcileRepository: vi.fn<PrSyncHandler['reconcileRepository']>().mockResolvedValue(undefined),
+		refreshMergeable: vi.fn<PrSyncHandler['refreshMergeable']>().mockResolvedValue(undefined),
 	};
 	const processor = new PrSyncProcessor(handler);
 	return { handler, processor };
@@ -39,6 +40,27 @@ describe('PrSyncProcessor', () => {
 			correlationId: 'c-1',
 			isLastAttempt: true,
 		});
+	});
+
+	it('reconsulta o mergeable do PR do job', async () => {
+		const { handler, processor } = setup();
+		const target = { repositoryId: 'repo-1', number: 7, check: 2 };
+
+		await processor.process(fakeJob(PrSyncJob.REFRESH_MERGEABLE, { ...target, correlationId: 'c-1' }), 'token');
+
+		expect(handler.refreshMergeable).toHaveBeenCalledWith(target, { correlationId: 'c-1', isLastAttempt: false });
+	});
+
+	it('recusa reconsultar o mergeable sem o número do PR', async () => {
+		const { handler, processor } = setup();
+
+		await expect(
+			processor.process(
+				fakeJob(PrSyncJob.REFRESH_MERGEABLE, { repositoryId: 'repo-1', correlationId: 'c-1' }),
+				'token',
+			),
+		).rejects.toBeInstanceOf(UnrecoverableError);
+		expect(handler.refreshMergeable).not.toHaveBeenCalled();
 	});
 
 	it('recusa reconciliar repositório sem repositoryId', async () => {

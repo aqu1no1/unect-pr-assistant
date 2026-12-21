@@ -9,7 +9,7 @@ O GitHub avisa cada mudança de PR em `POST /webhooks/github`. A rota é públic
 | Quem mandou? | HMAC-SHA256 do corpo cru, no header `X-Hub-Signature-256` |
 | Já processei? | `delivery_id` único em `webhook_events` (`UQ_webhook_events_delivery_id`) |
 | Está na ordem? | O worker consulta o estado atual no GitHub e só grava se `updated_at` for igual ou mais novo que `pull_requests.github_updated_at` |
-| E se não chegar? | Reconciliação periódica (#8) |
+| E se não chegar? | [Reconciliação periódica](rotinas-periodicas.md) |
 
 O GitHub não assina um timestamp, então não há janela contra replay. A proteção vem do `delivery_id` único e do processamento idempotente.
 
@@ -36,7 +36,7 @@ Eventos de PR e de review trazem o número do PR. `check_run`, `check_suite` e `
 | Corpo acima de 1 MB | `413` | Nenhum |
 | Falha ao gravar no banco | `500` | Nenhum |
 
-O GitHub **não reenvia sozinho** uma entrega que falhou. Ela fica marcada como falha na App, em **Advanced → Recent deliveries**, e pode ser reenviada por lá com **Redeliver**. O que ninguém reenviar é recuperado pela reconciliação (#8).
+O GitHub **não reenvia sozinho** uma entrega que falhou. Ela fica marcada como falha na App, em **Advanced → Recent deliveries**, e pode ser reenviada por lá com **Redeliver**. O que ninguém reenviar é recuperado pela [reconciliação](rotinas-periodicas.md).
 
 ## Estados da entrega
 

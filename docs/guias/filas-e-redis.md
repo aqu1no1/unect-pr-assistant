@@ -7,7 +7,7 @@ O processamento assíncrono usa BullMQ sobre Redis. O PostgreSQL é a fonte da v
 | Fila (`Queue`) | Jobs | `jobId` | Retenção | Concorrência | Reidratação no boot |
 |---|---|---|---|---|---|
 | `github-events` | `GithubEventJob.PROCESS` | `github-event-<deliveryId>` | concluído por 24 h, falha mantida | `GITHUB_EVENTS_CONCURRENCY` (5) | `webhook_events` com status `RECEIVED` |
-| `pr-sync` | `PrSyncJob.RECONCILE_ALL`, `PrSyncJob.RECONCILE_REPOSITORY` | `pr-sync-<repositoryId>` | removido ao concluir e ao falhar | `PR_SYNC_CONCURRENCY` (2) | não: o job scheduler do #8 é recriado no boot |
+| `pr-sync` | `PrSyncJob.RECONCILE_ALL`, `PrSyncJob.RECONCILE_REPOSITORY`, `PrSyncJob.REFRESH_MERGEABLE` | `pr-sync-<repositoryId>`, `pr-mergeable-<repositoryId>-<número>-<consulta>` | removido ao concluir e ao falhar | `PR_SYNC_CONCURRENCY` (2) | não: o job scheduler é recriado no boot ([rotinas periódicas](rotinas-periodicas.md)) |
 | `notifications` | `NotificationJob.SEND` | `notification-<notificationId>` | concluído por 24 h, falha mantida | `NOTIFICATIONS_CONCURRENCY` (1) | `notifications` com status `PENDING` |
 
 Onde está cada peça:

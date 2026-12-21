@@ -52,7 +52,7 @@ erDiagram
 | `users` | Nome, papel (`MEMBER`, `DEVELOPMENT_MANAGER`, `PROJECT_DIRECTOR`), status, ID e login do GitHub, ID do Telegram | `github_user_id`, `telegram_user_id` | — |
 | `projects` | Nome, status (`ACTIVE`, `ARCHIVED`) e a configuração das decisões M1, R1, R2 e T3: aprovações mínimas (1 a 10, padrão 1), responsável fixo pelo merge (vazio = autor do PR), aviso de review pedida a time (desligado) e título do PR nas mensagens (desligado) | `name` | Responsável pelo merge apagado: `SET NULL`, e o merge volta para o autor |
 | `project_members` | Vínculo usuário ↔ projeto, status (`ACTIVE`, `ENDED`), início e fim | Um vínculo `ACTIVE` por usuário e projeto | Projeto ou usuário apagado: `CASCADE` |
-| `repositories` | ID do repositório e da instalação no GitHub, nome completo e os checks obrigatórios da decisão M2 (até 50; lista vazia = todos os checks do commit) | `github_repository_id` | Projeto com repositório não pode ser apagado: `RESTRICT` |
+| `repositories` | ID do repositório e da instalação no GitHub, nome completo, última reconciliação completa (`last_synced_at`), desde quando está desatualizado (`stale_since`) e os checks obrigatórios da decisão M2 (até 50; lista vazia = todos os checks do commit) | `github_repository_id` | Projeto com repositório não pode ser apagado: `RESTRICT` |
 | `pull_requests` | Número, título, autor, estado, draft, `head_sha`, mergeable, datas, `last_synced_at` e `github_updated_at` (data do GitHub, para recusar dado mais antigo) | `repository_id` + `number` | Repositório apagado: `CASCADE` |
 | `reviews` | Estado da review de cada revisor por PR e ciclo, `commit_id`, data | `pull_request_id` + `reviewer_github_user_id` + `cycle` | PR apagado: `CASCADE` |
 | `pending_actions` | Pendência: PR, responsável (usuário ou time do GitHub, com o usuário interno quando cadastrado), tipo, ciclo, desde quando, status | `dedup_key` | PR apagado: `CASCADE`; usuário apagado: `SET NULL` |
@@ -161,3 +161,4 @@ O CI roda o mesmo comando sobre a imagem gerada, contra um PostgreSQL vazio.
 |---|---|
 | Todas as `Create*Table` iniciais | A tabela inteira e os dados dela. Use só em ambiente sem dados que importem |
 | `AddPullRequestTargetToWebhookEvents` | O PR de origem das entregas (repositório, número e `head_sha`) e o `github_updated_at` dos PRs. Entrega ainda `RECEIVED` seria ignorada depois de um novo `up` |
+| `AddSyncStatusToRepositories` | `last_synced_at` e `stale_since` dos repositórios. A próxima reconciliação preenche de novo |
