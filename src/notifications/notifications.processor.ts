@@ -1,10 +1,8 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, Logger, type OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Inject, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UnrecoverableError, type Job } from 'bullmq';
 import type { Repository } from 'typeorm';
-import type { EnvironmentVariables } from '@/config/env.validation.js';
 import { isLastAttempt, jobName, type QueueJob } from '@/queues/job-context.js';
 import { Queue } from '@/queues/queue.enum.js';
 import { runJob } from '@/queues/run-job.js';
@@ -18,20 +16,17 @@ import {
 	type NotificationSender,
 } from './notification-sender.port.js';
 
-@Processor(Queue.NOTIFICATIONS)
-export class NotificationsProcessor extends WorkerHost implements OnApplicationBootstrap {
+export const NOTIFICATIONS_CONCURRENCY = 1;
+
+@Processor(Queue.NOTIFICATIONS, { concurrency: NOTIFICATIONS_CONCURRENCY })
+export class NotificationsProcessor extends WorkerHost {
 	private readonly logger = new Logger(NotificationsProcessor.name);
 
 	constructor(
 		@Inject(NOTIFICATION_SENDER) private readonly sender: NotificationSender,
 		@InjectRepository(Notification) private readonly notifications: Repository<Notification>,
-		private readonly config: ConfigService<EnvironmentVariables, true>,
 	) {
 		super();
-	}
-
-	onApplicationBootstrap(): void {
-		this.worker.concurrency = this.config.get('NOTIFICATIONS_CONCURRENCY', { infer: true });
 	}
 
 	async process(job: QueueJob<NotificationJobData>, token?: string): Promise<void> {

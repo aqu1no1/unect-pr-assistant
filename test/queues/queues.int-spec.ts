@@ -36,20 +36,22 @@ import { WebhookEventStatus } from '@/webhooks/enums/webhook-event-status.enum.j
 import type { GithubEventHandler } from '@/webhooks/github-event-handler.port.js';
 import { GithubEventsWorkerModule } from '@/webhooks/github-events-worker.module.js';
 import { GithubEventsProducer } from '@/webhooks/github-events.producer.js';
-import { GithubEventsProcessor } from '@/webhooks/github-events.processor.js';
+import { GITHUB_EVENTS_CONCURRENCY, GithubEventsProcessor } from '@/webhooks/github-events.processor.js';
 import { createTestDataSource, loadTestEnv, resetSchema, testDatabaseEnv } from '@test/database/test-database.js';
 
+const RETRY_POLICY = vi.hoisted(() => ({ attempts: 3, backoffDelayMs: 40 }));
+
+vi.mock(import('@/queues/job-options.js'), async (importOriginal) => ({
+	...(await importOriginal()),
+	JOB_RETRY_POLICY: RETRY_POLICY,
+}));
+
 const KEY_PREFIX = `int-${randomUUID().slice(0, 8)}`;
-const ATTEMPTS = 3;
-const BACKOFF_DELAY_MS = 40;
+const { attempts: ATTEMPTS, backoffDelayMs: BACKOFF_DELAY_MS } = RETRY_POLICY;
 const WAIT_TIMEOUT_MS = 10_000;
 
 process.env.QUEUES_ENABLED = 'true';
 process.env.REDIS_KEY_PREFIX = KEY_PREFIX;
-process.env.QUEUE_JOB_ATTEMPTS = String(ATTEMPTS);
-process.env.QUEUE_BACKOFF_DELAY_MS = String(BACKOFF_DELAY_MS);
-process.env.GITHUB_EVENTS_CONCURRENCY = '1';
-process.env.NOTIFICATIONS_CONCURRENCY = '1';
 
 interface Call {
 	id: string;
@@ -316,7 +318,7 @@ describe('Filas com Redis e PostgreSQL reais', () => {
 		for (const event of events) {
 			await producer.enqueue({ webhookEventId: event.id, deliveryId: event.deliveryId });
 		}
-		await waitFor(() => stuck.calls.length === 1);
+		await waitFor(() => stuck.calls.length === events.length);
 
 		await first.get(GithubEventsProcessor, { strict: false }).worker.close(true);
 		await stopApp(first);
@@ -417,20 +419,16 @@ class PullRequestHandler implements GithubEventHandler {
 
 describe('Processamento serializado por PR', () => {
 	it('não deixa dois workers atualizarem o mesmo PR ao mesmo tempo', async () => {
-		process.env.GITHUB_EVENTS_CONCURRENCY = '3';
-		try {
-			const app = await startApp({ githubEvents: { useClass: PullRequestHandler } });
-			const events = [await saveWebhookEvent(), await saveWebhookEvent(), await saveWebhookEvent()];
-			for (const event of events) {
-				await app.get(GithubEventsProducer).enqueue({ webhookEventId: event.id, deliveryId: event.deliveryId });
-			}
-			await waitFor(() => serialized.done.length === events.length);
-
-			expect(serialized.maxActive).toBe(1);
-			expect(await queueOf(app, Queue.GITHUB_EVENTS).getFailedCount()).toBe(0);
-		} finally {
-			process.env.GITHUB_EVENTS_CONCURRENCY = '1';
+		const app = await startApp({ githubEvents: { useClass: PullRequestHandler } });
+		const events = [await saveWebhookEvent(), await saveWebhookEvent(), await saveWebhookEvent()];
+		for (const event of events) {
+			await app.get(GithubEventsProducer).enqueue({ webhookEventId: event.id, deliveryId: event.deliveryId });
 		}
+		await waitFor(() => serialized.done.length === events.length);
+
+		expect(GITHUB_EVENTS_CONCURRENCY).toBeGreaterThan(1);
+		expect(serialized.maxActive).toBe(1);
+		expect(await queueOf(app, Queue.GITHUB_EVENTS).getFailedCount()).toBe(0);
 	});
 
 	it('o lock no Redis só aceita um dono por vez e só o dono libera', async () => {

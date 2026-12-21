@@ -1,8 +1,6 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, Logger, type OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Inject, Logger } from '@nestjs/common';
 import { UnrecoverableError, type Job } from 'bullmq';
-import type { EnvironmentVariables } from '@/config/env.validation.js';
 import { isLastAttempt, jobName, type QueueJob } from '@/queues/job-context.js';
 import { Queue } from '@/queues/queue.enum.js';
 import { runJob } from '@/queues/run-job.js';
@@ -10,19 +8,14 @@ import { logFailedJob } from '@/queues/worker-events.js';
 import { isReconcileRepositoryJobData, PrSyncJob, type PrSyncJobData } from './enums/pr-sync-job.enum.js';
 import { PR_SYNC_HANDLER, type PrSyncHandler } from './pr-sync-handler.port.js';
 
-@Processor(Queue.PR_SYNC)
-export class PrSyncProcessor extends WorkerHost implements OnApplicationBootstrap {
+export const PR_SYNC_CONCURRENCY = 2;
+
+@Processor(Queue.PR_SYNC, { concurrency: PR_SYNC_CONCURRENCY })
+export class PrSyncProcessor extends WorkerHost {
 	private readonly logger = new Logger(PrSyncProcessor.name);
 
-	constructor(
-		@Inject(PR_SYNC_HANDLER) private readonly handler: PrSyncHandler,
-		private readonly config: ConfigService<EnvironmentVariables, true>,
-	) {
+	constructor(@Inject(PR_SYNC_HANDLER) private readonly handler: PrSyncHandler) {
 		super();
-	}
-
-	onApplicationBootstrap(): void {
-		this.worker.concurrency = this.config.get('PR_SYNC_CONCURRENCY', { infer: true });
 	}
 
 	async process(job: QueueJob<PrSyncJobData>, token?: string): Promise<void> {

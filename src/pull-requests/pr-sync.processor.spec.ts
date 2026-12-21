@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { UnrecoverableError } from 'bullmq';
 import { fakeJob } from '@/queues/testing/fake-job.js';
 import { PrSyncJob } from './enums/pr-sync-job.enum.js';
@@ -10,7 +9,7 @@ function setup() {
 		reconcileAll: vi.fn<PrSyncHandler['reconcileAll']>().mockResolvedValue(undefined),
 		reconcileRepository: vi.fn<PrSyncHandler['reconcileRepository']>().mockResolvedValue(undefined),
 	};
-	const processor = new PrSyncProcessor(handler, new ConfigService({}));
+	const processor = new PrSyncProcessor(handler);
 	return { handler, processor };
 }
 

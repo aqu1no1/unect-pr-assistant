@@ -2,7 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '@/config/env.validation.js';
-import { createGithubClient } from './github-client.js';
+import { createGithubClient, GITHUB_API_URL, GITHUB_REQUEST_TIMEOUT_MS } from './github-client.js';
 import { GITHUB_READ_PORT, type GithubReadPort } from './github-read.port.js';
 import { OctokitGithubReadAdapter, RateLimitTracker } from './octokit-github-read.adapter.js';
 
@@ -19,8 +19,8 @@ import { OctokitGithubReadAdapter, RateLimitTracker } from './octokit-github-rea
 						appId: config.get('GITHUB_APP_ID', { infer: true }),
 						installationId: config.get('GITHUB_APP_INSTALLATION_ID', { infer: true }),
 						privateKey: config.get('GITHUB_APP_PRIVATE_KEY', { infer: true }),
-						baseUrl: config.get('GITHUB_API_URL', { infer: true }),
-						requestTimeoutMs: config.get('GITHUB_REQUEST_TIMEOUT_MS', { infer: true }),
+						baseUrl: GITHUB_API_URL,
+						requestTimeoutMs: GITHUB_REQUEST_TIMEOUT_MS,
 					},
 					{
 						logger: { warn: (message, fields) => logger.warn(fields, message) },
