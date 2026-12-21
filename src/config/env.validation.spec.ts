@@ -17,6 +17,7 @@ const validEnv = {
 	POSTGRES_USER: 'unect',
 	POSTGRES_PASSWORD: 'segredo',
 	POSTGRES_DB: 'unect_pr_assistant',
+	REDIS_HOST: '127.0.0.1',
 };
 
 function captureError(config: Record<string, unknown>): InvalidEnvironmentError {
@@ -51,6 +52,7 @@ describe('validateEnv', () => {
 			POSTGRES_USER: validEnv.POSTGRES_USER,
 			POSTGRES_PASSWORD: validEnv.POSTGRES_PASSWORD,
 			POSTGRES_DB: validEnv.POSTGRES_DB,
+			REDIS_HOST: validEnv.REDIS_HOST,
 		});
 
 		expect(env.LOG_LEVEL).toBe('info');
@@ -90,6 +92,7 @@ describe('validateEnv', () => {
 			GITHUB_APP_ID: validEnv.GITHUB_APP_ID,
 			GITHUB_APP_INSTALLATION_ID: validEnv.GITHUB_APP_INSTALLATION_ID,
 			GITHUB_APP_PRIVATE_KEY: privateKey,
+			REDIS_HOST: validEnv.REDIS_HOST,
 		});
 
 		expect(env.LOG_LEVEL).toBe('info');
@@ -117,6 +120,7 @@ describe('validateEnv', () => {
 			'POSTGRES_USER',
 			'POSTGRES_PASSWORD',
 			'POSTGRES_DB',
+			'REDIS_HOST',
 		]) {
 			expect(error.message).toContain(variable);
 		}
@@ -136,8 +140,75 @@ describe('validateEnv', () => {
 		['POSTGRES_HOST', { ...validEnv, POSTGRES_HOST: '' }],
 		['POSTGRES_PORT', { ...validEnv, POSTGRES_PORT: '0' }],
 		['POSTGRES_POOL_SIZE', { ...validEnv, POSTGRES_POOL_SIZE: '500' }],
+		['QUEUES_ENABLED', { ...validEnv, QUEUES_ENABLED: 'sim' }],
+		['QUEUES_ENABLED', { ...validEnv, NODE_ENV: 'production', QUEUES_ENABLED: 'false' }],
+		['REDIS_HOST', { ...validEnv, REDIS_HOST: '' }],
+		['REDIS_PORT', { ...validEnv, REDIS_PORT: '0' }],
+		['REDIS_DB', { ...validEnv, REDIS_DB: '16' }],
+		['REDIS_KEY_PREFIX', { ...validEnv, REDIS_KEY_PREFIX: 'com:dois-pontos' }],
+		['REDIS_KEY_PREFIX', { ...validEnv, REDIS_KEY_PREFIX: 'Maiusculo' }],
+		['QUEUE_JOB_ATTEMPTS', { ...validEnv, QUEUE_JOB_ATTEMPTS: '0' }],
+		['QUEUE_BACKOFF_DELAY_MS', { ...validEnv, QUEUE_BACKOFF_DELAY_MS: '5' }],
+		['GITHUB_EVENTS_CONCURRENCY', { ...validEnv, GITHUB_EVENTS_CONCURRENCY: '0' }],
+		['PR_SYNC_CONCURRENCY', { ...validEnv, PR_SYNC_CONCURRENCY: '51' }],
+		['NOTIFICATIONS_CONCURRENCY', { ...validEnv, NOTIFICATIONS_CONCURRENCY: 'muitos' }],
 	])('falha quando %s é inválida', (variable, config) => {
 		expect(captureError(config).variables.join(' ')).toContain(variable);
+	});
+
+	it('usa os padrões de Redis, filas, tentativas e concorrência', () => {
+		const env = validateEnv(validEnv);
+
+		expect(env).toMatchObject({
+			QUEUES_ENABLED: true,
+			REDIS_PORT: 6379,
+			REDIS_DB: 0,
+			REDIS_KEY_PREFIX: 'unect-pr-assistant',
+			QUEUE_JOB_ATTEMPTS: 5,
+			QUEUE_BACKOFF_DELAY_MS: 2000,
+			GITHUB_EVENTS_CONCURRENCY: 5,
+			PR_SYNC_CONCURRENCY: 2,
+			NOTIFICATIONS_CONCURRENCY: 1,
+		});
+		expect(env.REDIS_PASSWORD).toBeUndefined();
+	});
+
+	it('converte as variáveis de Redis e de filas para número', () => {
+		const env = validateEnv({
+			...validEnv,
+			REDIS_PORT: '6380',
+			REDIS_DB: '3',
+			QUEUE_JOB_ATTEMPTS: '3',
+			QUEUE_BACKOFF_DELAY_MS: '50',
+			GITHUB_EVENTS_CONCURRENCY: '10',
+		});
+
+		expect(env).toMatchObject({
+			REDIS_PORT: 6380,
+			REDIS_DB: 3,
+			QUEUE_JOB_ATTEMPTS: 3,
+			QUEUE_BACKOFF_DELAY_MS: 50,
+			GITHUB_EVENTS_CONCURRENCY: 10,
+		});
+	});
+
+	it('trata REDIS_PASSWORD vazia como ausente', () => {
+		expect(validateEnv({ ...validEnv, REDIS_PASSWORD: '' }).REDIS_PASSWORD).toBeUndefined();
+		expect(validateEnv({ ...validEnv, REDIS_PASSWORD: 'segredo' }).REDIS_PASSWORD).toBe('segredo');
+	});
+
+	it('dispensa o Redis quando as filas estão desligadas fora de produção', () => {
+		const env = validateEnv({ ...validEnv, REDIS_HOST: undefined, NODE_ENV: 'test', QUEUES_ENABLED: 'false' });
+
+		expect(env.QUEUES_ENABLED).toBe(false);
+		expect(env.REDIS_HOST).toBeUndefined();
+	});
+
+	it('exige as filas ligadas em produção', () => {
+		const error = captureError({ ...validEnv, NODE_ENV: 'production', QUEUES_ENABLED: 'false' });
+
+		expect(error.message).toContain('QUEUES_ENABLED');
+		expect(validateEnv({ ...validEnv, NODE_ENV: 'production', QUEUES_ENABLED: 'true' }).QUEUES_ENABLED).toBe(true);
 	});
 
 	it('não repete o valor recebido na mensagem de erro', () => {

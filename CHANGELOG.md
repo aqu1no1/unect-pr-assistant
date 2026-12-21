@@ -35,6 +35,13 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Filtro de escopo dentro da query (`scopeToProjects`), aplicado antes de paginação e contagem. (#5)
 - Revalidação antes do envio de avisos (`canDeliverNotification`, `canReceivePendingActionNotice`): vínculo encerrado ou usuário inativo deixa de receber na hora, inclusive avisos já enfileirados. (#5)
 - Guias `docs/guias/ciclo-da-request.md` e `docs/guias/autorizacao.md`. (#5)
+- Filas BullMQ sobre Redis (`github-events`, `pr-sync`, `notifications`) com nomes centralizados, contrato de job por domínio, producers globais com `jobId` determinístico e workers por fila atrás de portas, com concorrência configurável. (#10)
+- Conexão com o Redis validada no boot e variáveis `QUEUES_ENABLED`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_DB`, `REDIS_KEY_PREFIX`, `QUEUE_JOB_ATTEMPTS`, `QUEUE_BACKOFF_DELAY_MS` e `*_CONCURRENCY`; filas desligáveis só fora de produção. (#10)
+- Retry limitado com backoff exponencial e jitter, falhas mantidas visíveis na fila, adiamento sem gastar tentativa em lock ocupado e em rate limit do GitHub. (#10)
+- Lock por recurso no Redis (`SET NX EX`) para serializar o processamento de um mesmo PR entre workers e réplicas. (#10)
+- Reidratação no boot: entregas `RECEIVED` e notificações `PENDING` no banco voltam para a fila. (#10)
+- Status `UNKNOWN` em `notifications`: timeout de envio não é reenviado, nem automaticamente nem depois de restart. (#10)
+- Testes de integração com Redis e PostgreSQL reais, Redis no CI e guia `docs/guias/filas-e-redis.md`. (#10)
 
 ### Changed
 

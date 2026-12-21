@@ -1,0 +1,36 @@
+import { DelayedError, type Job } from 'bullmq';
+import { GithubError, GithubErrorKind } from '@/github/github.error.js';
+import { ResourceLockedError } from './resource-lock.js';
+
+export const LOCKED_RETRY_DELAY_MS = 1_000;
+
+function rescheduleDelayMs(error: unknown): number | null {
+	if (error instanceof ResourceLockedError) {
+		return LOCKED_RETRY_DELAY_MS;
+	}
+	if (
+		error instanceof GithubError &&
+		error.kind === GithubErrorKind.RATE_LIMITED &&
+		error.retryAfterSeconds !== null
+	) {
+		return error.retryAfterSeconds * 1_000;
+	}
+	return null;
+}
+
+export async function runJob(
+	job: Pick<Job, 'moveToDelayed'>,
+	token: string | undefined,
+	action: () => Promise<void>,
+): Promise<void> {
+	try {
+		await action();
+	} catch (error) {
+		const delayMs = rescheduleDelayMs(error);
+		if (delayMs === null || token === undefined) {
+			throw error;
+		}
+		await job.moveToDelayed(Date.now() + delayMs, token);
+		throw new DelayedError();
+	}
+}

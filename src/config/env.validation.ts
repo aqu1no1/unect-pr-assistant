@@ -10,9 +10,11 @@ import {
 	IsOptional,
 	IsString,
 	IsUrl,
+	Matches,
 	Max,
 	Min,
 	ValidateBy,
+	ValidateIf,
 	validateSync,
 	type ValidationError,
 } from 'class-validator';
@@ -40,6 +42,20 @@ function IsPrivateKey(): PropertyDecorator {
 	});
 }
 
+function OnlyDisabledOutsideProduction(): PropertyDecorator {
+	return ValidateBy({
+		name: 'queuesDisabledOutsideProduction',
+		validator: {
+			validate: (value: unknown, args) =>
+				value !== false ||
+				(typeof args?.object === 'object' &&
+					'NODE_ENV' in args.object &&
+					args.object.NODE_ENV !== Environment.PRODUCTION),
+			defaultMessage: () => '$property só pode ser false fora de produção',
+		},
+	});
+}
+
 function toBoolean({ obj, key }: { obj: Record<string, unknown>; key: string }): unknown {
 	const value = obj[key];
 	if (value === undefined || value === true || value === false) {
@@ -52,6 +68,10 @@ function toBoolean({ obj, key }: { obj: Record<string, unknown>; key: string }):
 		return false;
 	}
 	return value;
+}
+
+function emptyToUndefined({ value }: { value: unknown }): unknown {
+	return value === '' ? undefined : value;
 }
 
 function toPem({ value }: { value: unknown }): unknown {
@@ -133,6 +153,75 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@Min(1000)
 	@Max(60000)
 	GITHUB_REQUEST_TIMEOUT_MS: number = 10000;
+
+	@IsOptional()
+	@Transform(toBoolean)
+	@IsBoolean()
+	@OnlyDisabledOutsideProduction()
+	QUEUES_ENABLED: boolean = true;
+
+	@ValidateIf((variables: EnvironmentVariables) => variables.QUEUES_ENABLED)
+	@IsString()
+	@IsNotEmpty()
+	REDIS_HOST: string;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(65535)
+	REDIS_PORT: number = 6379;
+
+	@IsOptional()
+	@Transform(emptyToUndefined)
+	@IsString()
+	REDIS_PASSWORD?: string;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(0)
+	@Max(15)
+	REDIS_DB: number = 0;
+
+	@IsOptional()
+	@Matches(/^[a-z0-9-]{1,32}$/)
+	REDIS_KEY_PREFIX: string = 'unect-pr-assistant';
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(20)
+	QUEUE_JOB_ATTEMPTS: number = 5;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(10)
+	@Max(600000)
+	QUEUE_BACKOFF_DELAY_MS: number = 2000;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(50)
+	GITHUB_EVENTS_CONCURRENCY: number = 5;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(50)
+	PR_SYNC_CONCURRENCY: number = 2;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(50)
+	NOTIFICATIONS_CONCURRENCY: number = 1;
 }
 
 export class InvalidEnvironmentError extends Error {
