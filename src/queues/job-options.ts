@@ -9,6 +9,8 @@ export interface RetryPolicy {
 	backoffDelayMs: number;
 }
 
+export const JOB_RETRY_POLICY: RetryPolicy = { attempts: 5, backoffDelayMs: 2_000 };
+
 export function defaultJobOptions({ attempts, backoffDelayMs }: RetryPolicy): DefaultJobOptions {
 	return {
 		attempts,

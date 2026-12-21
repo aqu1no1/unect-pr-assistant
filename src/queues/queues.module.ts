@@ -11,7 +11,7 @@ import { WebhookEvent } from '@/webhooks/entities/webhook-event.entity.js';
 import { GithubEventsProducer } from '@/webhooks/github-events.producer.js';
 import { DisabledQueue } from './disabled-queue.js';
 import { InMemoryResourceLock } from './in-memory-resource-lock.js';
-import { defaultJobOptions } from './job-options.js';
+import { defaultJobOptions, JOB_RETRY_POLICY } from './job-options.js';
 import { Queue } from './queue.enum.js';
 import { QueueRehydrator } from './queue-rehydrator.js';
 import { queuesEnabled } from './queues-enabled.js';
@@ -53,10 +53,7 @@ class RedisShutdown implements OnApplicationShutdown {
 			useFactory: (config: Config) => ({
 				connection: { ...redisOptions(config), maxRetriesPerRequest: null },
 				prefix: config.get('REDIS_KEY_PREFIX', { infer: true }),
-				defaultJobOptions: defaultJobOptions({
-					attempts: config.get('QUEUE_JOB_ATTEMPTS', { infer: true }),
-					backoffDelayMs: config.get('QUEUE_BACKOFF_DELAY_MS', { infer: true }),
-				}),
+				defaultJobOptions: defaultJobOptions(JOB_RETRY_POLICY),
 			}),
 		}),
 		registeredQueues,

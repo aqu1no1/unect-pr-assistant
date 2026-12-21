@@ -28,9 +28,8 @@ Onde está cada peça:
 | `QUEUES_ENABLED` | `true` | `false` desliga filas e Redis; só é aceito fora de produção |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_DB` | —, `6379`, —, `0` | Conexão. `REDIS_HOST` é obrigatório com as filas ligadas |
 | `REDIS_KEY_PREFIX` | `unect-pr-assistant` | Prefixo das filas (`<prefixo>:<fila>:...`) e das chaves diretas (`<prefixo>:lock:...`) |
-| `QUEUE_JOB_ATTEMPTS` | `5` | Tentativas por job |
-| `QUEUE_BACKOFF_DELAY_MS` | `2000` | Atraso base do backoff exponencial |
-| `*_CONCURRENCY` | ver a tabela acima | Jobs simultâneos por réplica |
+
+Tentativas, backoff e concorrência são constantes: `JOB_RETRY_POLICY` em `src/queues/job-options.ts` e `*_CONCURRENCY` no processor de cada fila (jobs simultâneos por réplica).
 
 O `REDIS_KEY_PREFIX` por ambiente permite que desenvolvimento e homologação usem o mesmo Redis sem colisão. Use só minúsculas, dígitos e `-`: o BullMQ usa `:` nas próprias chaves.
 
@@ -80,14 +79,14 @@ Definidas uma vez em `defaultJobOptions` e aplicadas a toda fila:
 
 ```ts
 {
-	attempts: QUEUE_JOB_ATTEMPTS,
-	backoff: { type: 'exponential', delay: QUEUE_BACKOFF_DELAY_MS, jitter: 0.5 },
+	attempts: JOB_RETRY_POLICY.attempts,
+	backoff: { type: 'exponential', delay: JOB_RETRY_POLICY.backoffDelayMs, jitter: 0.5 },
 	removeOnComplete: { age: 24 * 60 * 60 },
 	removeOnFail: false,
 }
 ```
 
-- Exponencial com jitter: com os padrões, ~2 s, 4 s, 8 s e 16 s, cada atraso sorteado entre 50% e 100% do valor, para réplicas e jobs que falharam juntos não voltarem juntos.
+- Exponencial com jitter: com esses valores, ~2 s, 4 s, 8 s e 16 s, cada atraso sorteado entre 50% e 100% do valor, para réplicas e jobs que falharam juntos não voltarem juntos.
 - `removeOnFail: false`: o job que esgota as tentativas fica na lista de falhas do BullMQ, para investigação e para o `/health` (#15), e o worker registra um log `error` "Job falhou sem novas tentativas".
 - Um producer pode sobrescrever uma opção no próprio `add`, como o `pr-sync` faz com a retenção.
 
@@ -120,13 +119,13 @@ GithubEventsWorkerModule.register({
 - `context.isLastAttempt` diz se é a última tentativa. O status `FAILED` no banco só é gravado nela; nas anteriores, o service **relança o erro**, e é isso que faz o BullMQ agendar a próxima tentativa.
 - `context.correlationId` vai para os logs do service.
 - **Idempotência**: um job pode rodar mais de uma vez (retry, crash no meio, reidratação). Cada passo confere se já foi feito.
-- A concorrência vem das variáveis `*_CONCURRENCY`, aplicada no boot.
+- A concorrência é a constante `*_CONCURRENCY` do processor, passada em `@Processor(Queue.X, { concurrency })`.
 
 ### Erros com tratamento próprio
 
 | Erro lançado pelo service | O que o worker faz |
 |---|---|
-| Qualquer erro | Relança: nova tentativa com backoff até `QUEUE_JOB_ATTEMPTS` |
+| Qualquer erro | Relança: nova tentativa com backoff até `JOB_RETRY_POLICY.attempts` |
 | `ResourceLockedError` | Adia o job em 1 s, sem gastar tentativa |
 | `GithubError` `RATE_LIMITED` com `retryAfterSeconds` | Adia o job pelo tempo pedido pelo GitHub, sem gastar tentativa |
 | `UnrecoverableError` (BullMQ) | Falha na hora, sem novas tentativas |
@@ -186,7 +185,7 @@ Para isso funcionar, quem grava a linha (webhook, motor de pendências) grava **
 1. Adicione o nome em `Queue` (`src/queues/queue.enum.ts`). Ele entra sozinho no `registerQueue` e no `DisabledQueue`.
 2. Crie `src/<domínio>/enums/<domínio>-job.enum.ts` com o enum dos tipos e a interface do payload (só IDs).
 3. Crie o producer com `jobId` determinístico `<tipo>-<id>`, e registre-o em `PRODUCERS` no `queues.module.ts`.
-4. Crie a porta do handler e o processor: `@Processor(Queue.X)`, `extends WorkerHost`, `process` chamando a porta dentro de `runJob`, `jobName(Object.values(XJob), job)` no `switch`, concorrência no `onApplicationBootstrap` e `@OnWorkerEvent('failed')` com `logFailedJob`.
+4. Crie a porta do handler e o processor: `@Processor(Queue.X, { concurrency: X_CONCURRENCY })`, `extends WorkerHost`, `process` chamando a porta dentro de `runJob`, `jobName(Object.values(XJob), job)` no `switch` e `@OnWorkerEvent('failed')` com `logFailedJob`.
 5. Crie o módulo do worker com `registerWorker` e registre-o no `AppModule` quando o service existir.
 6. Se o trabalho nasce de uma linha no banco, reidrate: adicione a consulta no `QueueRehydrator`.
 7. Health (#15): falhas ficam em `queue.getFailedCount()`, porque `removeOnFail` é `false`; acrescente a fila ao indicador.

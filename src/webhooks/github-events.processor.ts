@@ -1,8 +1,6 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, Logger, type OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Inject, Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
-import type { EnvironmentVariables } from '@/config/env.validation.js';
 import { isLastAttempt, jobName, type QueueJob } from '@/queues/job-context.js';
 import { Queue } from '@/queues/queue.enum.js';
 import { runJob } from '@/queues/run-job.js';
@@ -10,19 +8,14 @@ import { logFailedJob } from '@/queues/worker-events.js';
 import { GithubEventJob, type GithubEventJobData } from './enums/github-event-job.enum.js';
 import { GITHUB_EVENT_HANDLER, type GithubEventHandler } from './github-event-handler.port.js';
 
-@Processor(Queue.GITHUB_EVENTS)
-export class GithubEventsProcessor extends WorkerHost implements OnApplicationBootstrap {
+export const GITHUB_EVENTS_CONCURRENCY = 5;
+
+@Processor(Queue.GITHUB_EVENTS, { concurrency: GITHUB_EVENTS_CONCURRENCY })
+export class GithubEventsProcessor extends WorkerHost {
 	private readonly logger = new Logger(GithubEventsProcessor.name);
 
-	constructor(
-		@Inject(GITHUB_EVENT_HANDLER) private readonly handler: GithubEventHandler,
-		private readonly config: ConfigService<EnvironmentVariables, true>,
-	) {
+	constructor(@Inject(GITHUB_EVENT_HANDLER) private readonly handler: GithubEventHandler) {
 		super();
-	}
-
-	onApplicationBootstrap(): void {
-		this.worker.concurrency = this.config.get('GITHUB_EVENTS_CONCURRENCY', { infer: true });
 	}
 
 	async process(job: QueueJob<GithubEventJobData>, token?: string): Promise<void> {

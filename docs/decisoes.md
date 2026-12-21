@@ -16,7 +16,7 @@ Registro único das decisões que o MVP precisa. Cada decisão tem um **default 
 1. Toda decisão `proposta` usa o comportamento mais conservador: na dúvida, o sistema **não cobra, não envia e não afirma**.
 2. Nenhuma decisão, aprovada ou não, autoriza escrita no GitHub (merge, push, comentário, label ou review).
 3. Uma decisão só muda de `proposta` para `aprovada` por PR que altere este arquivo, citando quem aprovou.
-4. Valores numéricos (prazos, frequências, limites) sempre ficam em configuração, nunca fixos no código.
+4. Valores de produto (prazos, frequências, limites) sempre ficam em configuração, nunca fixos no código. Ajuste técnico igual em todo ambiente (timeout, tentativas, concorrência, pool) é constante no código.
 
 ## 1. Piloto GitHub
 
@@ -58,7 +58,7 @@ Registro único das decisões que o MVP precisa. Cada decisão tem um **default 
 | P5 | Repetição do aviso no mesmo ciclo | Aviso imediato e lembrete depois do prazo; depois, no máximo um lembrete a cada 24 horas enquanto a pendência continuar aberta | `ENV NOTIFICATION_REMINDER_HOURS=24` | proposta | Gerente |
 | P6 | Dias úteis | Segunda a sexta, sem feriados | `ENV BUSINESS_DAYS=1,2,3,4,5` | proposta | Gerente |
 | P7 | Horário comercial | 09:00 às 18:00; avisos só dentro dele | `ENV BUSINESS_HOURS_START=09:00`, `BUSINESS_HOURS_END=18:00` | proposta | Gerente |
-| P8 | Fuso horário | `America/Sao_Paulo` | `ENV TZ_BUSINESS=America/Sao_Paulo` | proposta | Gerente |
+| P8 | Fuso horário | `America/Sao_Paulo` | `ENV TZ=America/Sao_Paulo` | proposta | Gerente |
 | P9 | Início da contagem | Momento em que a ação foi pedida, nunca a abertura do PR | Fixo (regra de produto) | proposta | Gerente |
 | P10 | Escalonamento | Pendência aberta há mais de 72 horas úteis gera aviso à gestão (gerente e diretor) | `ENV ESCALATION_HOURS=72` | proposta | Gerente |
 

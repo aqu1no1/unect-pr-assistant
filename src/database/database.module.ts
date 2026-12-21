@@ -15,7 +15,6 @@ import { createDataSourceOptions } from './data-source-options.js';
 					POSTGRES_USER: config.get('POSTGRES_USER', { infer: true }),
 					POSTGRES_PASSWORD: config.get('POSTGRES_PASSWORD', { infer: true }),
 					POSTGRES_DB: config.get('POSTGRES_DB', { infer: true }),
-					POSTGRES_POOL_SIZE: config.get('POSTGRES_POOL_SIZE', { infer: true }),
 				}),
 		}),
 	],
