@@ -45,6 +45,9 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - `POST /webhooks/github`: assinatura HMAC-SHA256 sobre o corpo cru, limite de 1 MB, entrega única por `delivery_id` e gravada antes do `202`; evento, instalação ou repositório fora do escopo fica registrado como ignorado. Exige a variável nova `GITHUB_WEBHOOK_SECRET`. (#7)
 - Processamento das entregas: o worker consulta o estado atual do PR no GitHub e não deixa dado antigo sobrescrever o mais novo. (#7)
 - Migration `AddPullRequestTargetToWebhookEvents` e guia `docs/guias/webhooks.md`. (#7)
+- Vinculação verificada GitHub ↔ Telegram: link de uso único com validade curta, OAuth do GitHub, confirmação das duas contas e desvinculação, com auditoria. Exige as variáveis novas `APP_PUBLIC_URL`, `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` e `BOT_BACKEND_SERVICE_TOKEN`. (#12)
+- Limite de pedidos nas rotas de vinculação, contado no Redis: por pessoa nas chamadas do n8n e por IP no callback. (#12)
+- Variável `TELEGRAM_LINK_TOKEN_TTL_MINUTES`, migration `CreateAccountLinkRequestsTable` e guia `docs/guias/vinculacao-telegram.md`. (#12)
 
 ### Changed
 
@@ -59,3 +62,4 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 ### Security
 
 - Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
+- O log HTTP deixa de registrar a query das URLs, que no callback do OAuth traz `code` e `state`. (#12)

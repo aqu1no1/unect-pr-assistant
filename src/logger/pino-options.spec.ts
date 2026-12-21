@@ -2,6 +2,7 @@ import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
 import { Writable } from 'node:stream';
 import { pino } from 'pino';
+import { pinoHttp } from 'pino-http';
 import { Environment } from '@/config/environment.enum.js';
 import { buildPinoHttpOptions, REQUEST_ID_HEADER, resolveRequestId } from './pino-options.js';
 
@@ -50,6 +51,19 @@ describe('buildPinoHttpOptions', () => {
 		expect(output).not.toContain('ghs_token');
 		expect(output).not.toContain('chave-privada');
 		expect(output).toContain('[REDACTED]');
+	});
+
+	it('não registra a query, que no callback do OAuth traz code e state', () => {
+		const { stream, lines } = captureLogs();
+		const { req, res } = fakeExchange({});
+		req.url = '/api/telegram-links/callback?code=codigo-secreto&state=estado-secreto';
+
+		pinoHttp(buildPinoHttpOptions(Environment.PRODUCTION, 'info'), stream)(req, res);
+		req.log.info('callback');
+
+		const output = lines.join('');
+		expect(output).toContain('/api/telegram-links/callback');
+		expect(output).not.toMatch(/codigo-secreto|estado-secreto/);
 	});
 
 	it('usa saída legível só em desenvolvimento', () => {

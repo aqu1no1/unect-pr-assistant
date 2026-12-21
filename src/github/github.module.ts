@@ -2,7 +2,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '@/config/env.validation.js';
+import { FetchGithubOauthAdapter } from './fetch-github-oauth.adapter.js';
 import { createGithubClient, GITHUB_API_URL, GITHUB_REQUEST_TIMEOUT_MS } from './github-client.js';
+import { GITHUB_OAUTH_PORT, type GithubOauthPort } from './github-oauth.port.js';
 import { GITHUB_READ_PORT, type GithubReadPort } from './github-read.port.js';
 import { OctokitGithubReadAdapter, RateLimitTracker } from './octokit-github-read.adapter.js';
 
@@ -39,7 +41,16 @@ import { OctokitGithubReadAdapter, RateLimitTracker } from './octokit-github-rea
 				);
 			},
 		},
+		{
+			provide: GITHUB_OAUTH_PORT,
+			inject: [ConfigService],
+			useFactory: (config: ConfigService<EnvironmentVariables, true>): GithubOauthPort =>
+				new FetchGithubOauthAdapter({
+					clientId: config.get('GITHUB_APP_CLIENT_ID', { infer: true }),
+					clientSecret: config.get('GITHUB_APP_CLIENT_SECRET', { infer: true }),
+				}),
+		},
 	],
-	exports: [GITHUB_READ_PORT],
+	exports: [GITHUB_READ_PORT, GITHUB_OAUTH_PORT],
 })
 export class GithubModule {}

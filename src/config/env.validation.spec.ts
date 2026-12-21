@@ -14,6 +14,10 @@ const validEnv = {
 	GITHUB_APP_INSTALLATION_ID: '67890',
 	GITHUB_APP_PRIVATE_KEY: privateKey,
 	GITHUB_WEBHOOK_SECRET: 'segredo-do-webhook',
+	GITHUB_APP_CLIENT_ID: 'cliente-oauth',
+	GITHUB_APP_CLIENT_SECRET: 'segredo-oauth',
+	APP_PUBLIC_URL: 'http://localhost:3000',
+	BOT_BACKEND_SERVICE_TOKEN: 'token-de-servico-com-32-caracteres',
 	POSTGRES_HOST: '127.0.0.1',
 	POSTGRES_USER: 'unect',
 	POSTGRES_PASSWORD: 'segredo',
@@ -50,6 +54,10 @@ describe('validateEnv', () => {
 			GITHUB_APP_INSTALLATION_ID: validEnv.GITHUB_APP_INSTALLATION_ID,
 			GITHUB_APP_PRIVATE_KEY: privateKey,
 			GITHUB_WEBHOOK_SECRET: validEnv.GITHUB_WEBHOOK_SECRET,
+			GITHUB_APP_CLIENT_ID: validEnv.GITHUB_APP_CLIENT_ID,
+			GITHUB_APP_CLIENT_SECRET: validEnv.GITHUB_APP_CLIENT_SECRET,
+			APP_PUBLIC_URL: validEnv.APP_PUBLIC_URL,
+			BOT_BACKEND_SERVICE_TOKEN: validEnv.BOT_BACKEND_SERVICE_TOKEN,
 			POSTGRES_HOST: validEnv.POSTGRES_HOST,
 			POSTGRES_USER: validEnv.POSTGRES_USER,
 			POSTGRES_PASSWORD: validEnv.POSTGRES_PASSWORD,
@@ -60,6 +68,7 @@ describe('validateEnv', () => {
 		expect(env.LOG_LEVEL).toBe('info');
 		expect(env.TZ).toBe('America/Sao_Paulo');
 		expect(env.GITHUB_READ_BRANCH_RULES).toBe(false);
+		expect(env.TELEGRAM_LINK_TOKEN_TTL_MINUTES).toBe(10);
 	});
 
 	it('converte os IDs da GitHub App para número', () => {
@@ -94,6 +103,10 @@ describe('validateEnv', () => {
 			GITHUB_APP_INSTALLATION_ID: validEnv.GITHUB_APP_INSTALLATION_ID,
 			GITHUB_APP_PRIVATE_KEY: privateKey,
 			GITHUB_WEBHOOK_SECRET: validEnv.GITHUB_WEBHOOK_SECRET,
+			GITHUB_APP_CLIENT_ID: validEnv.GITHUB_APP_CLIENT_ID,
+			GITHUB_APP_CLIENT_SECRET: validEnv.GITHUB_APP_CLIENT_SECRET,
+			APP_PUBLIC_URL: validEnv.APP_PUBLIC_URL,
+			BOT_BACKEND_SERVICE_TOKEN: validEnv.BOT_BACKEND_SERVICE_TOKEN,
 			REDIS_HOST: validEnv.REDIS_HOST,
 		});
 
@@ -139,6 +152,10 @@ describe('validateEnv', () => {
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: '' }],
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: 'curto' }],
 		['GITHUB_READ_BRANCH_RULES', { ...validEnv, GITHUB_READ_BRANCH_RULES: 'sim' }],
+		['APP_PUBLIC_URL', { ...validEnv, APP_PUBLIC_URL: 'pr.example.com' }],
+		['GITHUB_APP_CLIENT_SECRET', { ...validEnv, GITHUB_APP_CLIENT_SECRET: '' }],
+		['BOT_BACKEND_SERVICE_TOKEN', { ...validEnv, BOT_BACKEND_SERVICE_TOKEN: 'curto' }],
+		['TELEGRAM_LINK_TOKEN_TTL_MINUTES', { ...validEnv, TELEGRAM_LINK_TOKEN_TTL_MINUTES: '0' }],
 		['POSTGRES_HOST', { ...validEnv, POSTGRES_HOST: '' }],
 		['POSTGRES_PORT', { ...validEnv, POSTGRES_PORT: '0' }],
 		['QUEUES_ENABLED', { ...validEnv, QUEUES_ENABLED: 'sim' }],

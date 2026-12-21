@@ -16,7 +16,7 @@ export const GITHUB_API_URL = 'https://api.github.com';
 export const GITHUB_REQUEST_TIMEOUT_MS = 10_000;
 
 export const ETAG_CACHE_SIZE = 500;
-const USER_AGENT = 'unect-pr-assistant';
+export const USER_AGENT = 'unect-pr-assistant';
 
 export interface GithubAppCredentials {
 	appId: number;

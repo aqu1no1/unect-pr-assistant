@@ -45,6 +45,7 @@ erDiagram
     pending_actions ||--o{ notifications : "dispara"
     users ||--o{ notifications : "recebe"
     users |o--o{ audit_logs : "executa"
+    users |o--o{ account_link_requests : "confirma"
 ```
 
 | Tabela | Guarda | Unicidade | Ao apagar o pai |
@@ -59,6 +60,7 @@ erDiagram
 | `notifications` | Aviso enviado ou tentado: pendência, destinatário, status, tentativas, código do último erro | `dedup_key` | Pendência ou destinatário apagado: `CASCADE` |
 | `webhook_events` | Entrega do GitHub: `delivery_id`, evento, ação, repositório, número do PR, `head_sha`, status, datas | `delivery_id` | Repositório apagado: `SET NULL` |
 | `audit_logs` | Quem fez o quê, em qual recurso, quando, com metadados sanitizados | — | Usuário apagado: `SET NULL` (o registro fica) |
+| `account_link_requests` | Pedido de vinculação do Telegram: `telegram_user_id`, hash do `state` e da confirmação, usuário identificado, validade e uso | `telegram_user_id`, `state_hash`, `confirmation_hash` | Usuário apagado: `CASCADE` |
 
 Os IDs do GitHub e do Telegram ficam em `bigint` e chegam ao TypeScript como `string`. Eles passam de 2⁵³, e como `number` perderiam precisão.
 
@@ -76,6 +78,7 @@ Os prazos seguem as decisões D1 a D4 de [decisoes.md](decisoes.md). A limpeza a
 | `notifications` | 90 dias | `created_at` |
 | `pull_requests`, `reviews`, `pending_actions` | 180 dias após o fechamento do PR | `pull_requests.closed_at` (reviews e pendências saem junto, por `CASCADE`) |
 | `audit_logs` | 1 ano | `created_at` |
+| `account_link_requests` | Até o uso ou a expiração (decisão D5). Os expirados saem no próximo pedido de vinculação | `expires_at` |
 | `users`, `projects`, `project_members`, `repositories` | Enquanto existirem. Usuário sai por inativação, e vínculo por encerramento | — |
 
 ## Comandos
@@ -161,3 +164,4 @@ O CI roda o mesmo comando sobre a imagem gerada, contra um PostgreSQL vazio.
 |---|---|
 | Todas as `Create*Table` iniciais | A tabela inteira e os dados dela. Use só em ambiente sem dados que importem |
 | `AddPullRequestTargetToWebhookEvents` | O PR de origem das entregas (repositório, número e `head_sha`) e o `github_updated_at` dos PRs. Entrega ainda `RECEIVED` seria ignorada depois de um novo `up` |
+| `CreateAccountLinkRequestsTable` | Os pedidos de vinculação em andamento: a pessoa precisa pedir outro link. Os vínculos já feitos ficam em `users` |
