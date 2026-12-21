@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { UnrecoverableError } from 'bullmq';
 import { fakeJob } from '@/queues/testing/fake-job.js';
 import { GithubEventJob, type GithubEventJobData } from './enums/github-event-job.enum.js';
@@ -9,7 +8,7 @@ const data: GithubEventJobData = { webhookEventId: 'evento-1', correlationId: 'e
 
 function setup() {
 	const handler = { process: vi.fn<GithubEventHandler['process']>().mockResolvedValue(undefined) };
-	const processor = new GithubEventsProcessor(handler, new ConfigService({}));
+	const processor = new GithubEventsProcessor(handler);
 	return { handler, processor };
 }
 

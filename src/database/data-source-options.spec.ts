@@ -1,4 +1,4 @@
-import { createDataSourceOptions, type DatabaseEnv } from './data-source-options.js';
+import { createDataSourceOptions, POOL_SIZE, type DatabaseEnv } from './data-source-options.js';
 import { ENTITIES } from './entities.js';
 
 const env: DatabaseEnv = {
@@ -7,7 +7,6 @@ const env: DatabaseEnv = {
 	POSTGRES_USER: 'unect',
 	POSTGRES_PASSWORD: 'segredo',
 	POSTGRES_DB: 'unect_pr_assistant',
-	POSTGRES_POOL_SIZE: 4,
 };
 
 describe('createDataSourceOptions', () => {
@@ -19,7 +18,7 @@ describe('createDataSourceOptions', () => {
 			username: 'unect',
 			password: 'segredo',
 			database: 'unect_pr_assistant',
-			poolSize: 4,
+			poolSize: POOL_SIZE,
 		});
 	});
 

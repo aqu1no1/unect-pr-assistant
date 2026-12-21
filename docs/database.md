@@ -25,7 +25,8 @@ A aplicação e a CLI montam as opções pela mesma função, `createDataSourceO
 | `POSTGRES_USER` | sim | — |
 | `POSTGRES_PASSWORD` | sim | — |
 | `POSTGRES_DB` | sim | — |
-| `POSTGRES_POOL_SIZE` | não | `10` (de 1 a 100) |
+
+O pool tem tamanho fixo, na constante `POOL_SIZE` de `src/database/data-source-options.ts`.
 
 As variáveis são validadas no boot junto com as demais. A CLI de migrations e os testes de integração validam só essas variáveis (`validateDatabaseEnv`), então rodar migrations não exige as credenciais da GitHub App.
 

@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test } from '@nestjs/testing';
 import { UnrecoverableError } from 'bullmq';
@@ -23,7 +22,6 @@ async function setup() {
 			NotificationsProcessor,
 			{ provide: NOTIFICATION_SENDER, useValue: sender },
 			{ provide: getRepositoryToken(Notification), useValue: notifications },
-			{ provide: ConfigService, useValue: new ConfigService({}) },
 		],
 	}).compile();
 	return { sender, notifications, processor: moduleRef.get(NotificationsProcessor) };

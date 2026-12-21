@@ -46,7 +46,6 @@ Assine só estes eventos (decisão G5). Como cada entrega é validada e processa
 | `GITHUB_APP_INSTALLATION_ID` | sim | ID da instalação na organização (decisão G1) |
 | `GITHUB_APP_PRIVATE_KEY` | sim | Conteúdo do `.pem`. Aceita quebras de linha reais ou escritas como `\n` |
 | `GITHUB_WEBHOOK_SECRET` | sim | O mesmo segredo configurado na App, com pelo menos 16 caracteres |
-| `GITHUB_API_URL` | não | Padrão `https://api.github.com`; só HTTPS |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true` (decisão G4) |
 
 No `.env`, a chave cabe numa linha só, com `\n` no lugar das quebras. Este comando imprime a linha pronta para colar:
@@ -73,7 +72,7 @@ O resto do código usa a porta `GITHUB_READ_PORT` (`src/github/github-read.port.
 
 - **Token de instalação**: gerado a partir da chave privada e guardado em memória por 59 minutos (ele vale 60). Um token novo só é pedido quando o anterior está para expirar.
 - **Paginação**: toda listagem pede 100 itens por página e segue o header `Link` até o fim.
-- **Timeout**: cada tentativa é cortada em `GITHUB_REQUEST_TIMEOUT_MS` (padrão 10 s) e conta como indisponibilidade.
+- **Timeout**: cada tentativa é cortada em `GITHUB_REQUEST_TIMEOUT_MS` (constante, 10 s) e conta como indisponibilidade.
 - **Secondary rate limit**: `403` ou `429` com a mensagem de secondary rate limit e sem header de espera não é repetido dentro do processo. O cliente falha com `RATE_LIMITED` e `retryAfterSeconds: 60`, porque o GitHub pede pelo menos um minuto de espera.
 - **Rate limit**: em `429`, ou em `403` com `Retry-After` ou `X-RateLimit-Remaining: 0`, o cliente espera o tempo pedido (`Retry-After` ou o `X-RateLimit-Reset`) e tenta de novo. Se o GitHub pedir mais de 60 segundos, o cliente não espera dentro do processo: ele falha com `RATE_LIMITED` e `retryAfterSeconds`, para a fila reagendar.
 - **Indisponibilidade**: `500`, `502`, `503`, `504` e falha de rede têm backoff exponencial com jitter (500 ms, 1 s, 2 s, cada um mais até o mesmo valor aleatório).

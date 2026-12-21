@@ -42,7 +42,7 @@ describe('validateEnv', () => {
 		expect(env.LOG_LEVEL).toBe('debug');
 	});
 
-	it('usa os padrões de nível de log, URL da API e leitura de regras de branch', () => {
+	it('usa os padrões de nível de log, fuso horário e leitura de regras de branch', () => {
 		const env = validateEnv({
 			NODE_ENV: 'production',
 			PORT: '8080',
@@ -58,9 +58,8 @@ describe('validateEnv', () => {
 		});
 
 		expect(env.LOG_LEVEL).toBe('info');
-		expect(env.GITHUB_API_URL).toBe('https://api.github.com');
+		expect(env.TZ).toBe('America/Sao_Paulo');
 		expect(env.GITHUB_READ_BRANCH_RULES).toBe(false);
-		expect(env.GITHUB_REQUEST_TIMEOUT_MS).toBe(10000);
 	});
 
 	it('converte os IDs da GitHub App para número', () => {
@@ -83,7 +82,7 @@ describe('validateEnv', () => {
 		expect(validateEnv({ ...validEnv, GITHUB_READ_BRANCH_RULES: value }).GITHUB_READ_BRANCH_RULES).toBe(expected);
 	});
 
-	it('usa os padrões de nível de log, porta e pool do PostgreSQL', () => {
+	it('usa os padrões de nível de log e porta do PostgreSQL', () => {
 		const env = validateEnv({
 			NODE_ENV: validEnv.NODE_ENV,
 			PORT: validEnv.PORT,
@@ -100,14 +99,12 @@ describe('validateEnv', () => {
 
 		expect(env.LOG_LEVEL).toBe('info');
 		expect(env.POSTGRES_PORT).toBe(5432);
-		expect(env.POSTGRES_POOL_SIZE).toBe(10);
 	});
 
-	it('converte porta e pool do PostgreSQL para número', () => {
-		const env = validateEnv({ ...validEnv, POSTGRES_PORT: '6543', POSTGRES_POOL_SIZE: '4' });
+	it('converte a porta do PostgreSQL para número', () => {
+		const env = validateEnv({ ...validEnv, POSTGRES_PORT: '6543' });
 
 		expect(env.POSTGRES_PORT).toBe(6543);
-		expect(env.POSTGRES_POOL_SIZE).toBe(4);
 	});
 
 	it('falha sem as variáveis obrigatórias e diz quais faltam', () => {
@@ -135,17 +132,15 @@ describe('validateEnv', () => {
 		['PORT', { ...validEnv, PORT: 'abc' }],
 		['PORT', { ...validEnv, PORT: '70000' }],
 		['LOG_LEVEL', { ...validEnv, LOG_LEVEL: 'verbose' }],
+		['TZ', { ...validEnv, TZ: 'SAO_PAULO' }],
+		['TZ', { ...validEnv, TZ: '' }],
 		['GITHUB_APP_ID', { ...validEnv, GITHUB_APP_ID: 'abc' }],
 		['GITHUB_APP_PRIVATE_KEY', { ...validEnv, GITHUB_APP_PRIVATE_KEY: 'não é uma chave' }],
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: '' }],
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: 'curto' }],
-		['GITHUB_API_URL', { ...validEnv, GITHUB_API_URL: 'http://api.github.com' }],
 		['GITHUB_READ_BRANCH_RULES', { ...validEnv, GITHUB_READ_BRANCH_RULES: 'sim' }],
-		['GITHUB_REQUEST_TIMEOUT_MS', { ...validEnv, GITHUB_REQUEST_TIMEOUT_MS: '500' }],
-		['GITHUB_REQUEST_TIMEOUT_MS', { ...validEnv, GITHUB_REQUEST_TIMEOUT_MS: '120000' }],
 		['POSTGRES_HOST', { ...validEnv, POSTGRES_HOST: '' }],
 		['POSTGRES_PORT', { ...validEnv, POSTGRES_PORT: '0' }],
-		['POSTGRES_POOL_SIZE', { ...validEnv, POSTGRES_POOL_SIZE: '500' }],
 		['QUEUES_ENABLED', { ...validEnv, QUEUES_ENABLED: 'sim' }],
 		['QUEUES_ENABLED', { ...validEnv, NODE_ENV: 'production', QUEUES_ENABLED: 'false' }],
 		['REDIS_HOST', { ...validEnv, REDIS_HOST: '' }],
@@ -153,16 +148,11 @@ describe('validateEnv', () => {
 		['REDIS_DB', { ...validEnv, REDIS_DB: '16' }],
 		['REDIS_KEY_PREFIX', { ...validEnv, REDIS_KEY_PREFIX: 'com:dois-pontos' }],
 		['REDIS_KEY_PREFIX', { ...validEnv, REDIS_KEY_PREFIX: 'Maiusculo' }],
-		['QUEUE_JOB_ATTEMPTS', { ...validEnv, QUEUE_JOB_ATTEMPTS: '0' }],
-		['QUEUE_BACKOFF_DELAY_MS', { ...validEnv, QUEUE_BACKOFF_DELAY_MS: '5' }],
-		['GITHUB_EVENTS_CONCURRENCY', { ...validEnv, GITHUB_EVENTS_CONCURRENCY: '0' }],
-		['PR_SYNC_CONCURRENCY', { ...validEnv, PR_SYNC_CONCURRENCY: '51' }],
-		['NOTIFICATIONS_CONCURRENCY', { ...validEnv, NOTIFICATIONS_CONCURRENCY: 'muitos' }],
 	])('falha quando %s é inválida', (variable, config) => {
 		expect(captureError(config).variables.join(' ')).toContain(variable);
 	});
 
-	it('usa os padrões de Redis, filas, tentativas e concorrência', () => {
+	it('usa os padrões de Redis e filas', () => {
 		const env = validateEnv(validEnv);
 
 		expect(env).toMatchObject({
@@ -170,31 +160,20 @@ describe('validateEnv', () => {
 			REDIS_PORT: 6379,
 			REDIS_DB: 0,
 			REDIS_KEY_PREFIX: 'unect-pr-assistant',
-			QUEUE_JOB_ATTEMPTS: 5,
-			QUEUE_BACKOFF_DELAY_MS: 2000,
-			GITHUB_EVENTS_CONCURRENCY: 5,
-			PR_SYNC_CONCURRENCY: 2,
-			NOTIFICATIONS_CONCURRENCY: 1,
 		});
 		expect(env.REDIS_PASSWORD).toBeUndefined();
 	});
 
-	it('converte as variáveis de Redis e de filas para número', () => {
+	it('converte as variáveis de Redis para número', () => {
 		const env = validateEnv({
 			...validEnv,
 			REDIS_PORT: '6380',
 			REDIS_DB: '3',
-			QUEUE_JOB_ATTEMPTS: '3',
-			QUEUE_BACKOFF_DELAY_MS: '50',
-			GITHUB_EVENTS_CONCURRENCY: '10',
 		});
 
 		expect(env).toMatchObject({
 			REDIS_PORT: 6380,
 			REDIS_DB: 3,
-			QUEUE_JOB_ATTEMPTS: 3,
-			QUEUE_BACKOFF_DELAY_MS: 50,
-			GITHUB_EVENTS_CONCURRENCY: 10,
 		});
 	});
 
@@ -243,7 +222,7 @@ describe('validateDatabaseEnv', () => {
 	it('aceita só as variáveis do banco, sem as da aplicação e da GitHub App', () => {
 		const env = validateDatabaseEnv(databaseEnv);
 
-		expect(env).toMatchObject({ ...databaseEnv, POSTGRES_PORT: 5432, POSTGRES_POOL_SIZE: 10 });
+		expect(env).toMatchObject({ ...databaseEnv, POSTGRES_PORT: 5432 });
 	});
 
 	it('falha sem as variáveis do banco e diz só quais faltam', () => {

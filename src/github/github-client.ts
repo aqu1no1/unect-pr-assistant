@@ -11,6 +11,10 @@ import {
 	type ResponseHeaders,
 } from './request-policy.js';
 
+export const GITHUB_API_URL = 'https://api.github.com';
+
+export const GITHUB_REQUEST_TIMEOUT_MS = 10_000;
+
 export const ETAG_CACHE_SIZE = 500;
 const USER_AGENT = 'unect-pr-assistant';
 

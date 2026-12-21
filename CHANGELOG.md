@@ -50,6 +50,11 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 
 - Um único `tsconfig.json` para build, typecheck e testes, e um único `vitest.config.ts` com os projetos `unit` e `e2e`. (#27)
 - O lint bloqueia imports com `../` (`no-restricted-imports`), e o README documenta o alias `@test/`. (#31)
+- Fuso horário do processo na variável `TZ`, validada no boot, com padrão `America/Sao_Paulo`. (#32)
+
+### Removed
+
+- Variáveis `GITHUB_API_URL`, `GITHUB_REQUEST_TIMEOUT_MS`, `POSTGRES_POOL_SIZE`, `QUEUE_JOB_ATTEMPTS`, `QUEUE_BACKOFF_DELAY_MS` e `*_CONCURRENCY`: os mesmos valores padrão viraram constantes no código. Se estiverem no `.env`, são ignoradas. (#32)
 
 ### Security
 

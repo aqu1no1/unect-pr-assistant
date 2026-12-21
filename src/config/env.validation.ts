@@ -9,7 +9,7 @@ import {
 	IsNotEmpty,
 	IsOptional,
 	IsString,
-	IsUrl,
+	IsTimeZone,
 	Matches,
 	Max,
 	Min,
@@ -102,13 +102,6 @@ export class DatabaseEnvironmentVariables {
 	@IsString()
 	@IsNotEmpty()
 	POSTGRES_DB: string;
-
-	@IsOptional()
-	@Type(() => Number)
-	@IsInt()
-	@Min(1)
-	@Max(100)
-	POSTGRES_POOL_SIZE: number = 10;
 }
 
 export class EnvironmentVariables extends DatabaseEnvironmentVariables {
@@ -124,6 +117,10 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@IsOptional()
 	@IsIn(LOG_LEVELS)
 	LOG_LEVEL: LogLevel = 'info';
+
+	@IsOptional()
+	@IsTimeZone()
+	TZ: string = 'America/Sao_Paulo';
 
 	@Type(() => Number)
 	@IsInt()
@@ -144,20 +141,9 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	GITHUB_WEBHOOK_SECRET: string;
 
 	@IsOptional()
-	@IsUrl({ protocols: ['https'], require_tld: false })
-	GITHUB_API_URL: string = 'https://api.github.com';
-
-	@IsOptional()
 	@Transform(toBoolean)
 	@IsBoolean()
 	GITHUB_READ_BRANCH_RULES: boolean = false;
-
-	@IsOptional()
-	@Type(() => Number)
-	@IsInt()
-	@Min(1000)
-	@Max(60000)
-	GITHUB_REQUEST_TIMEOUT_MS: number = 10000;
 
 	@IsOptional()
 	@Transform(toBoolean)
@@ -192,41 +178,6 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@IsOptional()
 	@Matches(/^[a-z0-9-]{1,32}$/)
 	REDIS_KEY_PREFIX: string = 'unect-pr-assistant';
-
-	@IsOptional()
-	@Type(() => Number)
-	@IsInt()
-	@Min(1)
-	@Max(20)
-	QUEUE_JOB_ATTEMPTS: number = 5;
-
-	@IsOptional()
-	@Type(() => Number)
-	@IsInt()
-	@Min(10)
-	@Max(600000)
-	QUEUE_BACKOFF_DELAY_MS: number = 2000;
-
-	@IsOptional()
-	@Type(() => Number)
-	@IsInt()
-	@Min(1)
-	@Max(50)
-	GITHUB_EVENTS_CONCURRENCY: number = 5;
-
-	@IsOptional()
-	@Type(() => Number)
-	@IsInt()
-	@Min(1)
-	@Max(50)
-	PR_SYNC_CONCURRENCY: number = 2;
-
-	@IsOptional()
-	@Type(() => Number)
-	@IsInt()
-	@Min(1)
-	@Max(50)
-	NOTIFICATIONS_CONCURRENCY: number = 1;
 }
 
 export class InvalidEnvironmentError extends Error {

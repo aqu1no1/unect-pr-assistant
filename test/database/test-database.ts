@@ -51,7 +51,6 @@ export function testDatabaseEnv(env: DatabaseEnv): DatabaseEnv {
 		POSTGRES_USER: env.POSTGRES_USER,
 		POSTGRES_PASSWORD: env.POSTGRES_PASSWORD,
 		POSTGRES_DB: testDatabaseName(env),
-		POSTGRES_POOL_SIZE: 2,
 	};
 }
 
