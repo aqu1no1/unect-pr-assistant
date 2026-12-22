@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { getQueueToken } from '@nestjs/bullmq';
 import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
@@ -10,6 +11,7 @@ import { configureApp } from '@/app.setup.js';
 import { AuthModule } from '@/auth/auth.module.js';
 import { validateEnv } from '@/config/env.validation.js';
 import { createDataSourceOptions } from '@/database/data-source-options.js';
+import { pullRequestDetailsStub } from '@/github/testing/pull-request-details-stub.js';
 import { GITHUB_READ_PORT, type GithubPullRequest, type GithubReadPort } from '@/github/github-read.port.js';
 import { GithubError, GithubErrorKind } from '@/github/github.error.js';
 import { LoggerModule } from '@/logger/logger.module.js';
@@ -147,6 +149,7 @@ beforeAll(async () => {
 	const moduleRef = await Test.createTestingModule({
 		imports: [
 			ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, validate: validateEnv }),
+			EventEmitterModule.forRoot(),
 			LoggerModule,
 			TypeOrmModule.forRoot(createDataSourceOptions(testDatabaseEnv(loadTestEnv()))),
 			AuthModule,
@@ -155,7 +158,7 @@ beforeAll(async () => {
 		],
 	})
 		.overrideProvider(GITHUB_READ_PORT)
-		.useValue({ getPullRequest })
+		.useValue({ getPullRequest, ...pullRequestDetailsStub() })
 		.overrideProvider(getQueueToken(Queue.GITHUB_EVENTS))
 		.useValue({ add })
 		.compile();

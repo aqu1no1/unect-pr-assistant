@@ -1,11 +1,13 @@
 import { getQueueToken } from '@nestjs/bullmq';
 import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import { validateEnv } from '@/config/env.validation.js';
 import { createDataSourceOptions } from '@/database/data-source-options.js';
 import { GITHUB_READ_PORT, type GithubPullRequest, type GithubReadPort } from '@/github/github-read.port.js';
+import { pullRequestDetailsStub } from '@/github/testing/pull-request-details-stub.js';
 import { GithubError, GithubErrorKind } from '@/github/github.error.js';
 import { Project } from '@/projects/entities/project.entity.js';
 import { ProjectStatus } from '@/projects/enums/project-status.enum.js';
@@ -32,6 +34,7 @@ const github = {
 	listOpenPullRequests: vi.fn<GithubReadPort['listOpenPullRequests']>(),
 	getPullRequest: vi.fn<GithubReadPort['getPullRequest']>(),
 	lastRateLimit: vi.fn<GithubReadPort['lastRateLimit']>(),
+	...pullRequestDetailsStub(),
 };
 
 let dataSource: DataSource;
@@ -98,6 +101,7 @@ beforeAll(async () => {
 	moduleRef = await Test.createTestingModule({
 		imports: [
 			ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, validate: validateEnv }),
+			EventEmitterModule.forRoot(),
 			TypeOrmModule.forRoot(createDataSourceOptions(testDatabaseEnv(loadTestEnv()))),
 			QueuesModule.forRoot(),
 			PullRequestsModule,
