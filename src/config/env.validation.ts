@@ -7,6 +7,7 @@ import {
 	IsIn,
 	IsInt,
 	IsNotEmpty,
+	IsNumber,
 	IsOptional,
 	IsString,
 	IsTimeZone,
@@ -167,6 +168,20 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@Transform(toBoolean)
 	@IsBoolean()
 	GITHUB_READ_BRANCH_RULES: boolean = false;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsNumber()
+	@Min(0)
+	@Max(0.9)
+	GITHUB_RATE_LIMIT_RESERVE_RATIO: number = 0.1;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(1440)
+	RECONCILE_INTERVAL_MINUTES: number = 15;
 
 	@IsOptional()
 	@Transform(toBoolean)

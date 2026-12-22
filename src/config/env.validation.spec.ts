@@ -46,7 +46,7 @@ describe('validateEnv', () => {
 		expect(env.LOG_LEVEL).toBe('debug');
 	});
 
-	it('usa os padrões de nível de log, fuso horário e leitura de regras de branch', () => {
+	it('usa os padrões de nível de log, fuso horário, regras de branch e reconciliação', () => {
 		const env = validateEnv({
 			NODE_ENV: 'production',
 			PORT: '8080',
@@ -68,6 +68,8 @@ describe('validateEnv', () => {
 		expect(env.LOG_LEVEL).toBe('info');
 		expect(env.TZ).toBe('America/Sao_Paulo');
 		expect(env.GITHUB_READ_BRANCH_RULES).toBe(false);
+		expect(env.GITHUB_RATE_LIMIT_RESERVE_RATIO).toBe(0.1);
+		expect(env.RECONCILE_INTERVAL_MINUTES).toBe(15);
 		expect(env.TELEGRAM_LINK_TOKEN_TTL_MINUTES).toBe(10);
 	});
 
@@ -152,6 +154,8 @@ describe('validateEnv', () => {
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: '' }],
 		['GITHUB_WEBHOOK_SECRET', { ...validEnv, GITHUB_WEBHOOK_SECRET: 'curto' }],
 		['GITHUB_READ_BRANCH_RULES', { ...validEnv, GITHUB_READ_BRANCH_RULES: 'sim' }],
+		['GITHUB_RATE_LIMIT_RESERVE_RATIO', { ...validEnv, GITHUB_RATE_LIMIT_RESERVE_RATIO: '1' }],
+		['RECONCILE_INTERVAL_MINUTES', { ...validEnv, RECONCILE_INTERVAL_MINUTES: '0' }],
 		['APP_PUBLIC_URL', { ...validEnv, APP_PUBLIC_URL: 'pr.example.com' }],
 		['GITHUB_APP_CLIENT_SECRET', { ...validEnv, GITHUB_APP_CLIENT_SECRET: '' }],
 		['BOT_BACKEND_SERVICE_TOKEN', { ...validEnv, BOT_BACKEND_SERVICE_TOKEN: 'curto' }],

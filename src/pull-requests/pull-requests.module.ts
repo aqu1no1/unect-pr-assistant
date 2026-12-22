@@ -1,12 +1,15 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GithubModule } from '@/github/github.module.js';
+import { Repository } from '@/repositories/entities/repository.entity.js';
 import { PullRequest } from './entities/pull-request.entity.js';
+import { PrSyncScheduler } from './pr-sync.scheduler.js';
+import { PullRequestReconciliationService } from './pull-request-reconciliation.service.js';
 import { PullRequestRefreshService } from './pull-request-refresh.service.js';
 
 @Module({
-	imports: [TypeOrmModule.forFeature([PullRequest]), GithubModule],
-	providers: [PullRequestRefreshService],
-	exports: [PullRequestRefreshService],
+	imports: [TypeOrmModule.forFeature([PullRequest, Repository]), GithubModule],
+	providers: [PullRequestRefreshService, PullRequestReconciliationService, PrSyncScheduler],
+	exports: [PullRequestRefreshService, PullRequestReconciliationService],
 })
 export class PullRequestsModule {}

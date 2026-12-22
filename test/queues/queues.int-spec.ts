@@ -20,7 +20,9 @@ import { PendingActionType } from '@/pending-actions/enums/pending-action-type.e
 import { ResponsibleKind } from '@/pending-actions/enums/responsible-kind.enum.js';
 import { Project } from '@/projects/entities/project.entity.js';
 import { PullRequest } from '@/pull-requests/entities/pull-request.entity.js';
+import { PrSyncJob } from '@/pull-requests/enums/pr-sync-job.enum.js';
 import { PullRequestState } from '@/pull-requests/enums/pull-request-state.enum.js';
+import { PrSyncProducer } from '@/pull-requests/pr-sync.producer.js';
 import type { JobContext } from '@/queues/job-context.js';
 import { Queue } from '@/queues/queue.enum.js';
 import { QueuesModule } from '@/queues/queues.module.js';
@@ -458,6 +460,23 @@ describe('Processamento serializado por PR', () => {
 		} finally {
 			await client.quit();
 		}
+	});
+});
+
+describe('Reconciliação agendada', () => {
+	it('duas instâncias dividem um agendamento só e um job por repositório', async () => {
+		const first = await startApp();
+		const second = await startApp();
+		for (const app of [first, second]) {
+			await app.get(PrSyncProducer).scheduleReconciliation(60 * 60 * 1000);
+			await app.get(PrSyncProducer).enqueueRepository('repo-1', 'teste');
+		}
+		const queue = queueOf(first, Queue.PR_SYNC);
+
+		expect(await queue.getJobSchedulersCount()).toBe(1);
+		const jobs = await queue.getJobs(['waiting', 'delayed', 'prioritized']);
+		const names = jobs.map(({ name }) => name).toSorted((a, b) => a.localeCompare(b));
+		expect(names).toEqual([PrSyncJob.RECONCILE_ALL, PrSyncJob.RECONCILE_REPOSITORY]);
 	});
 });
 

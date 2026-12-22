@@ -54,6 +54,8 @@ curl http://localhost:3000/health
 | `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` | sim | Client ID e client secret da App, para identificar a pessoa na vinculação do Telegram |
 | `GITHUB_WEBHOOK_SECRET` | sim | Segredo do webhook da App, com pelo menos 16 caracteres |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
+| `GITHUB_RATE_LIMIT_RESERVE_RATIO` | não | Parte da cota do GitHub reservada aos webhooks, de 0 a 0.9 (padrão `0.1`) |
+| `RECONCILE_INTERVAL_MINUTES` | não | Minutos entre reconciliações de PRs, de 1 a 1440 (padrão `15`) |
 | `BOT_BACKEND_SERVICE_TOKEN` | sim | Token que o n8n usa para chamar a API, com pelo menos 32 caracteres (`openssl rand -hex 32`) |
 | `TELEGRAM_LINK_TOKEN_TTL_MINUTES` | não | Validade do link de vinculação, de 1 a 60 minutos (padrão `10`) |
 | `POSTGRES_HOST` | sim | Host do PostgreSQL |
@@ -174,4 +176,5 @@ O release é manual e sai sempre da `main`:
 - [Autorização](docs/guias/autorizacao.md)
 - [Guia: filas e Redis](docs/guias/filas-e-redis.md)
 - [Guia: webhook do GitHub](docs/guias/webhooks.md)
+- [Guia: rotinas periódicas](docs/guias/rotinas-periodicas.md)
 - [Guia: vinculação GitHub ↔ Telegram](docs/guias/vinculacao-telegram.md)

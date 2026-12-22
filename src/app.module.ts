@@ -7,6 +7,9 @@ import { DatabaseModule } from './database/database.module.js';
 import { GithubModule } from './github/github.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LoggerModule } from './logger/logger.module.js';
+import { PrSyncWorkerModule } from './pull-requests/pr-sync-worker.module.js';
+import { PullRequestReconciliationService } from './pull-requests/pull-request-reconciliation.service.js';
+import { PullRequestsModule } from './pull-requests/pull-requests.module.js';
 import { QueuesModule } from './queues/queues.module.js';
 import { GithubEventProcessingService } from './webhooks/github-event-processing.service.js';
 import { GithubEventsWorkerModule } from './webhooks/github-events-worker.module.js';
@@ -20,6 +23,11 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
 		AuthModule,
 		GithubModule,
 		QueuesModule.forRoot(),
+		PullRequestsModule,
+		PrSyncWorkerModule.register({
+			imports: [PullRequestsModule],
+			handler: { useExisting: PullRequestReconciliationService },
+		}),
 		WebhooksModule,
 		GithubEventsWorkerModule.register({
 			imports: [WebhooksModule],
