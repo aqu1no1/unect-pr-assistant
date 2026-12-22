@@ -57,9 +57,14 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Autorização revalidada antes de cada envio (pendência aberta, pessoa ativa, Telegram vinculado e acesso ao projeto); o que deixou de valer é cancelado. Avisos só no horário comercial e só em chat privado. (#11)
 - Status `ACCEPTED` e `CANCELLED` e tipo do aviso em `notifications`; timeout fica `UNKNOWN` sem reenvio e `429` respeita o `Retry-After`. (#11)
 - Variáveis de prazos, horário comercial, escalonamento e do n8n (`NOTIFICATIONS_PROVIDER`, `N8N_WEBHOOK_URL`, `N8N_SERVICE_TOKEN`), migration `AddKindToNotifications` e `docs/notificacoes.md`. (#11)
+- `GET /health/live` (sem dependências) e `GET /health/ready` (PostgreSQL, Redis e filas, com timeout por dependência), sem detalhe interno na resposta. (#15)
+- Correlation ID, fila e job em todo log feito dentro de um job, inclusive no log de falha. (#15)
+- `GET /metrics` no formato Prometheus, protegido pela variável nova `METRICS_TOKEN`: idade da última sincronização e repositórios desatualizados, jobs por fila e estado, falhas do GitHub e do envio de avisos, entregas e avisos por status. (#15)
+- Runbook e alertas sugeridos em `docs/operacao.md`. (#15)
 
 ### Changed
 
+- O healthcheck da imagem Docker usa `/health/live`. `/health` continua como liveness, e as respostas de health trazem só `status` e o status de cada dependência. (#15)
 - Um único `tsconfig.json` para build, typecheck e testes, e um único `vitest.config.ts` com os projetos `unit` e `e2e`. (#27)
 - O lint bloqueia imports com `../` (`no-restricted-imports`), e o README documenta o alias `@test/`. (#31)
 - Fuso horário do processo na variável `TZ`, validada no boot, com padrão `America/Sao_Paulo`. (#32)

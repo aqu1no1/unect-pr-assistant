@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { GithubModule } from './github/github.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LoggerModule } from './logger/logger.module.js';
+import { MetricsModule } from './metrics/metrics.module.js';
 import { NotificationDeliveryService } from './notifications/notification-delivery.service.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { NotificationsWorkerModule } from './notifications/notifications-worker.module.js';
@@ -45,6 +46,7 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
 		}),
 		AccountLinksModule,
 		HealthModule,
+		MetricsModule,
 	],
 })
 export class AppModule {}

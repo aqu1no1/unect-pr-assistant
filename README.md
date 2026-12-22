@@ -38,7 +38,7 @@ A API sobe em `http://localhost:3000`:
 curl http://localhost:3000/health
 ```
 
-`GET /health` e `POST /webhooks/github` ficam na raiz; as demais rotas ficam sob `/api`.
+`GET /health`, `GET /health/live`, `GET /health/ready`, `GET /metrics` e `POST /webhooks/github` ficam na raiz; as demais rotas ficam sob `/api`.
 
 ## Variáveis de ambiente
 
@@ -69,6 +69,7 @@ curl http://localhost:3000/health
 | `POSTGRES_HOST` | sim | Host do PostgreSQL |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim | Credenciais e banco do PostgreSQL (o Compose usa as mesmas) |
 | `POSTGRES_PORT` | não | Porta do PostgreSQL (padrão `5432`) |
+| `METRICS_TOKEN` | não | Token para ler `GET /metrics`, com pelo menos 32 caracteres e diferente de `BOT_BACKEND_SERVICE_TOKEN`; sem ele o endpoint responde `404` |
 | `QUEUES_ENABLED` | não | `true` (padrão) ou `false`: liga as filas e o Redis; `false` só fora de produção (testes) |
 | `REDIS_HOST` | sim, com filas ligadas | Host do Redis |
 | `REDIS_PORT` | não | Porta do Redis (padrão `6379`); o Compose publica nela em `127.0.0.1` |
@@ -89,6 +90,7 @@ Só vira variável o que muda entre ambientes, é segredo ou é decisão de prod
 | `GITHUB_EVENTS_CONCURRENCY`, `PR_SYNC_CONCURRENCY`, `NOTIFICATIONS_CONCURRENCY` | 5, 2 e 1 | processor de cada fila |
 | `NOTIFICATIONS_RATE_LIMIT` | 1 aviso por segundo (decisão T4) | `src/notifications/notifications.processor.ts` |
 | `N8N_REQUEST_TIMEOUT_MS` | 10 s | `src/notifications/providers/n8n-notification.provider.ts` |
+| `DEPENDENCY_TIMEOUT_MS` | 1,5 s por dependência no readiness | `src/health/dependency-health.ts` |
 | `NOTIFICATION_PLANNING_INTERVAL_MS` | 15 min | `src/notifications/notifications.scheduler.ts` |
 
 O banco guarda datas em `timestamptz`, então o `TZ` não altera o que é gravado: ele vale para datas formatadas e para regras de horário.
@@ -191,3 +193,4 @@ O release é manual e sai sempre da `main`:
 - [Guia: vinculação GitHub ↔ Telegram](docs/guias/vinculacao-telegram.md)
 - [Guia: eventos e transações](docs/guias/eventos-e-transacoes.md)
 - [Notificações](docs/notificacoes.md)
+- [Operação: health, métricas e runbook](docs/operacao.md)
