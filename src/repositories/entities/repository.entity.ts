@@ -42,6 +42,12 @@ export class Repository {
 	@Column({ name: 'required_checks', type: 'varchar', length: 255, array: true, default: () => "'{}'" })
 	requiredChecks: string[];
 
+	@Column({ name: 'last_synced_at', type: 'timestamptz', nullable: true })
+	lastSyncedAt: Date | null;
+
+	@Column({ name: 'stale_since', type: 'timestamptz', nullable: true })
+	staleSince: Date | null;
+
 	@CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
 	createdAt: Date;
 

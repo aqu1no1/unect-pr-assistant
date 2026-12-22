@@ -1,22 +1,16 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository as TypeOrmRepository } from 'typeorm';
 import { v7 as uuidv7 } from 'uuid';
-import {
-	GITHUB_READ_PORT,
-	type GithubPullRequest,
-	type GithubReadPort,
-	type GithubRepositoryRef,
-} from '@/github/github-read.port.js';
+import { GITHUB_READ_PORT, type GithubPullRequest, type GithubReadPort } from '@/github/github-read.port.js';
+import { toRepositoryRef } from '@/github/repository-ref.js';
 import { pullRequestLockKey, ResourceLock } from '@/queues/resource-lock.js';
 import type { Repository } from '@/repositories/entities/repository.entity.js';
 import { PullRequest } from './entities/pull-request.entity.js';
 import { PullRequestState } from './enums/pull-request-state.enum.js';
+import { PrSyncProducer } from './pr-sync.producer.js';
 
-function repositoryRef(fullName: string): GithubRepositoryRef {
-	const [owner, name] = fullName.split('/');
-	return { owner, name };
-}
+export const MAX_MERGEABLE_CHECKS = 3;
 
 function stateOf(pull: GithubPullRequest): PullRequestState {
 	if (pull.merged) {
@@ -27,17 +21,35 @@ function stateOf(pull: GithubPullRequest): PullRequestState {
 
 @Injectable()
 export class PullRequestRefreshService {
+	private readonly logger = new Logger(PullRequestRefreshService.name);
+
 	constructor(
 		@Inject(GITHUB_READ_PORT) private readonly github: GithubReadPort,
 		@InjectRepository(PullRequest) private readonly pullRequests: TypeOrmRepository<PullRequest>,
 		private readonly lock: ResourceLock,
+		private readonly producer: PrSyncProducer,
 	) {}
 
-	async refresh(repository: Pick<Repository, 'id' | 'fullName'>, number: number): Promise<void> {
-		await this.lock.runExclusive(pullRequestLockKey(repository.id, number), async () => {
-			const pull = await this.github.getPullRequest(repositoryRef(repository.fullName), number);
-			await this.save(repository.id, pull);
+	async refresh(repository: Pick<Repository, 'id' | 'fullName'>, number: number, mergeableChecks = 0): Promise<void> {
+		const pull = await this.lock.runExclusive(pullRequestLockKey(repository.id, number), async () => {
+			const current = await this.github.getPullRequest(toRepositoryRef(repository.fullName), number);
+			await this.save(repository.id, current);
+			return current;
 		});
+		if (pull.state === 'open' && pull.mergeable === null && mergeableChecks < MAX_MERGEABLE_CHECKS) {
+			await this.checkMergeableLater(repository.id, number, mergeableChecks + 1);
+		}
+	}
+
+	private async checkMergeableLater(repositoryId: string, number: number, check: number): Promise<void> {
+		try {
+			await this.producer.enqueueMergeableCheck(repositoryId, number, check);
+		} catch (error) {
+			this.logger.warn(
+				{ repositoryId, number, err: error },
+				'Mergeable desconhecido até a próxima reconciliação',
+			);
+		}
 	}
 
 	private async save(repositoryId: string, pull: GithubPullRequest): Promise<void> {

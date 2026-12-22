@@ -37,6 +37,7 @@ Registro único das decisões que o MVP precisa. Cada decisão tem um **default 
 | M3 | Regra não verificável (sem permissão, API indisponível, `mergeable = null`) | Estado `desconhecido`: não gera cobrança e não declara merge liberado | Fixo (regra de segurança) | proposta | Diretor |
 | M4 | Merge queue | Não suportada no MVP; repositório com merge queue nunca é declarado liberado | Fixo no MVP | proposta | Gerente |
 | M5 | Limite de uso da API REST | Reconciliação respeita `X-RateLimit-Remaining`; abaixo de 10% da cota, só webhook | `ENV GITHUB_RATE_LIMIT_RESERVE_RATIO=0.1` | proposta | Gerente |
+| M6 | Frequência da reconciliação de PRs | A cada 15 minutos por repositório | `ENV RECONCILE_INTERVAL_MINUTES=15` | proposta | Gerente |
 
 ## 3. Responsabilidades
 
