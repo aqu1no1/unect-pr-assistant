@@ -85,6 +85,7 @@ Registro único das decisões que o MVP precisa. Cada decisão tem um **default 
 | T4 | Capacidade do n8n | Até 1 mensagem por segundo, com fila e backoff em `429` | `ENV N8N_MAX_RATE_PER_SECOND=1` | proposta | Gerente |
 | T5 | Autenticação sistema ↔ n8n | Token de serviço no header `Authorization: Bearer`, um para cada direção e nunca o mesmo valor: sistema → n8n e n8n → sistema. Nenhum reaproveita credencial do GitHub ou do Telegram | `ENV N8N_WEBHOOK_URL`, `N8N_SERVICE_TOKEN`, `BOT_BACKEND_SERVICE_TOKEN` | proposta | Diretor |
 | T6 | Canal de consultas e administração | API autenticada consumida pelo n8n (comandos do bot); administração por API restrita a gerente e diretor | Processo | proposta | Diretor |
+| T7 | Confirmação da vinculação | Depois do OAuth, a pessoa confere as duas contas e confirma antes de o vínculo ser gravado | Fixo (regra de segurança) | proposta | Diretor |
 
 ## 7. Infraestrutura
 

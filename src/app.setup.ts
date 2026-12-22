@@ -8,9 +8,12 @@ export const GLOBAL_PREFIX = 'api';
 
 export const JSON_BODY_LIMIT = '1mb';
 
+export const TRUSTED_PROXY_HOPS = 1;
+
 export function configureApp(app: NestExpressApplication): void {
 	app.useLogger(app.get(Logger));
 	app.disable('x-powered-by');
+	app.set('trust proxy', TRUSTED_PROXY_HOPS);
 	app.use(`/${GITHUB_WEBHOOK_ROUTE}`, raw({ type: 'application/json', limit: GITHUB_WEBHOOK_BODY_LIMIT }));
 	app.useBodyParser('json', { limit: JSON_BODY_LIMIT });
 	app.setGlobalPrefix(GLOBAL_PREFIX, { exclude: ['health', GITHUB_WEBHOOK_ROUTE] });

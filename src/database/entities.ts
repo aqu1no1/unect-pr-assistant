@@ -1,3 +1,4 @@
+import { AccountLinkRequest } from '@/account-links/entities/account-link-request.entity.js';
 import { AuditLog } from '@/audit/entities/audit-log.entity.js';
 import { Notification } from '@/notifications/entities/notification.entity.js';
 import { PendingAction } from '@/pending-actions/entities/pending-action.entity.js';
@@ -20,4 +21,5 @@ export const ENTITIES = [
 	Notification,
 	WebhookEvent,
 	AuditLog,
+	AccountLinkRequest,
 ];

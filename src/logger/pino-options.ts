@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { SerializedRequest } from 'pino';
 import type { Options } from 'pino-http';
 import { Environment } from '@/config/environment.enum.js';
 import type { LogLevel } from '@/config/log-level.js';
@@ -32,10 +33,17 @@ export function resolveRequestId(req: IncomingMessage, res: ServerResponse): str
 	return requestId;
 }
 
+export function withoutQuery(request: SerializedRequest): SerializedRequest {
+	request.url = request.url.split('?', 1)[0];
+	request.query = {};
+	return request;
+}
+
 export function buildPinoHttpOptions(environment: Environment, level: LogLevel): Options {
 	return {
 		level,
 		redact: { paths: REDACTED_PATHS, censor: '[REDACTED]' },
+		serializers: { req: withoutQuery },
 		genReqId: resolveRequestId,
 		autoLogging: { ignore: (req) => IGNORED_ROUTES.has(req.url ?? '') },
 		transport:

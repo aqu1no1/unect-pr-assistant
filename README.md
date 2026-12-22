@@ -48,12 +48,16 @@ curl http://localhost:3000/health
 | `PORT` | sim | Porta HTTP da API |
 | `LOG_LEVEL` | não | `fatal`, `error`, `warn`, `info` (padrão), `debug`, `trace` ou `silent` |
 | `TZ` | não | Fuso horário do processo, com nome IANA (padrão `America/Sao_Paulo`). `SAO_PAULO` não é um nome válido e impede o boot |
+| `APP_PUBLIC_URL` | sim | Endereço público da API, com `https://` fora do desenvolvimento; monta o callback do OAuth |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID` | sim | App ID e ID da instalação da GitHub App |
 | `GITHUB_APP_PRIVATE_KEY` | sim | Chave privada da App (PEM, quebras de linha reais ou `\n`) |
+| `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` | sim | Client ID e client secret da App, para identificar a pessoa na vinculação do Telegram |
 | `GITHUB_WEBHOOK_SECRET` | sim | Segredo do webhook da App, com pelo menos 16 caracteres |
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
 | `GITHUB_RATE_LIMIT_RESERVE_RATIO` | não | Parte da cota do GitHub reservada aos webhooks, de 0 a 0.9 (padrão `0.1`) |
 | `RECONCILE_INTERVAL_MINUTES` | não | Minutos entre reconciliações de PRs, de 1 a 1440 (padrão `15`) |
+| `BOT_BACKEND_SERVICE_TOKEN` | sim | Token que o n8n usa para chamar a API, com pelo menos 32 caracteres (`openssl rand -hex 32`) |
+| `TELEGRAM_LINK_TOKEN_TTL_MINUTES` | não | Validade do link de vinculação, de 1 a 60 minutos (padrão `10`) |
 | `POSTGRES_HOST` | sim | Host do PostgreSQL |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim | Credenciais e banco do PostgreSQL (o Compose usa as mesmas) |
 | `POSTGRES_PORT` | não | Porta do PostgreSQL (padrão `5432`) |
@@ -173,3 +177,4 @@ O release é manual e sai sempre da `main`:
 - [Guia: filas e Redis](docs/guias/filas-e-redis.md)
 - [Guia: webhook do GitHub](docs/guias/webhooks.md)
 - [Guia: rotinas periódicas](docs/guias/rotinas-periodicas.md)
+- [Guia: vinculação GitHub ↔ Telegram](docs/guias/vinculacao-telegram.md)

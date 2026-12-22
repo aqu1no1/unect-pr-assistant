@@ -11,6 +11,7 @@ import {
 	IsOptional,
 	IsString,
 	IsTimeZone,
+	IsUrl,
 	Matches,
 	Max,
 	Min,
@@ -123,6 +124,9 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@IsTimeZone()
 	TZ: string = 'America/Sao_Paulo';
 
+	@IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
+	APP_PUBLIC_URL: string;
+
 	@Type(() => Number)
 	@IsInt()
 	@Min(1)
@@ -138,8 +142,27 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	GITHUB_APP_PRIVATE_KEY: string;
 
 	@IsString()
+	@IsNotEmpty()
+	GITHUB_APP_CLIENT_ID: string;
+
+	@IsString()
+	@IsNotEmpty()
+	GITHUB_APP_CLIENT_SECRET: string;
+
+	@IsString()
 	@MinLength(16)
 	GITHUB_WEBHOOK_SECRET: string;
+
+	@IsString()
+	@MinLength(32)
+	BOT_BACKEND_SERVICE_TOKEN: string;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(60)
+	TELEGRAM_LINK_TOKEN_TTL_MINUTES: number = 10;
 
 	@IsOptional()
 	@Transform(toBoolean)
