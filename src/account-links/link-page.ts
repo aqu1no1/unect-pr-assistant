@@ -42,18 +42,17 @@ function page(title: string, body: string): string {
 }
 
 export function renderLinkPage(outcome: LinkOutcome): string {
-	switch (outcome.status) {
-		case 'linked':
-			return page('Conta vinculada', '<p>Pronto. Você já pode voltar ao Telegram.</p>');
-		case 'refused':
-			return page('Conta não vinculada', `<p>${REFUSAL_MESSAGES[outcome.reason]}</p>`);
-		case 'confirm':
-			return page(
-				'Confirmar vinculação',
-				`<p>GitHub: <strong>${escapeHtml(outcome.githubLogin)}</strong></p>
+	if (outcome.status === 'linked') {
+		return page('Conta vinculada', '<p>Pronto. Você já pode voltar ao Telegram.</p>');
+	}
+	if (outcome.status === 'refused') {
+		return page('Conta não vinculada', `<p>${REFUSAL_MESSAGES[outcome.reason]}</p>`);
+	}
+	return page(
+		'Confirmar vinculação',
+		`<p>GitHub: <strong>${escapeHtml(outcome.githubLogin)}</strong></p>
 <p>ID do Telegram: <strong>${escapeHtml(outcome.telegramUserId)}</strong></p>
 <p>Só confirme se foi você quem mandou /vincular ao bot agora. Se outra pessoa enviou este link, feche a página: os avisos e as consultas da sua conta iriam para o Telegram dela.</p>
 <form method="post" action="confirm"><input type="hidden" name="token" value="${escapeHtml(outcome.token)}"><button type="submit">Confirmar</button></form>`,
-			);
-	}
+	);
 }

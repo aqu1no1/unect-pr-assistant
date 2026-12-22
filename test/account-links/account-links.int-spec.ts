@@ -193,7 +193,7 @@ describe('Link recusado', () => {
 
 		const responses = await Promise.all([openCallback({ state, code: CODE }), openCallback({ state, code: CODE })]);
 
-		expect(responses.map(({ status }) => status).toSorted()).toEqual([200, 400]);
+		expect(responses.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([200, 400]);
 		expect(identify).toHaveBeenCalledTimes(1);
 	});
 
