@@ -57,6 +57,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Autorização revalidada antes de cada envio (pendência aberta, pessoa ativa, Telegram vinculado e acesso ao projeto); o que deixou de valer é cancelado. Avisos só no horário comercial e só em chat privado. (#11)
 - Status `ACCEPTED` e `CANCELLED` e tipo do aviso em `notifications`; timeout fica `UNKNOWN` sem reenvio e `429` respeita o `Retry-After`. (#11)
 - Variáveis de prazos, horário comercial, escalonamento e do n8n (`NOTIFICATIONS_PROVIDER`, `N8N_WEBHOOK_URL`, `N8N_SERVICE_TOKEN`), migration `AddKindToNotifications` e `docs/notificacoes.md`. (#11)
+- Autenticação do n8n por token de serviço com a pessoa identificada pelo Telegram vinculado (`x-telegram-user-id`). (#13)
+- Consultas `GET /api/projects`, `/api/projects/:projectId/pull-requests` (filtros por estado, autor e pendência), `/api/pull-requests/:id`, `/api/me/pending-actions` e a visão de gestão `/api/management/overdue-pending-actions`, com paginação de teto 100 e ordenação por lista branca. (#13)
+- Administração em `/api/admin` para gerente e diretor: usuários, projetos, repositórios e vínculos, com auditoria de toda escrita e sincronização inicial do repositório cadastrado. (#13)
+- Guia `docs/guias/consultas-e-paginacao.md`. (#13)
 
 ### Changed
 
