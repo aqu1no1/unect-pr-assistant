@@ -51,6 +51,8 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Vinculação verificada GitHub ↔ Telegram: link de uso único com validade curta, OAuth do GitHub, confirmação das duas contas e desvinculação, com auditoria. Exige as variáveis novas `APP_PUBLIC_URL`, `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` e `BOT_BACKEND_SERVICE_TOKEN`. (#12)
 - Limite de pedidos nas rotas de vinculação, contado no Redis: por pessoa nas chamadas do n8n e por IP no callback. (#12)
 - Variável `TELEGRAM_LINK_TOKEN_TTL_MINUTES`, migration `CreateAccountLinkRequestsTable` e guia `docs/guias/vinculacao-telegram.md`. (#12)
+- Motor de pendências: a cada leitura do PR, regras puras calculam quem precisa agir (review, correção, conflito, check falhando ou merge) e desde quando, com ciclos e `dedup_key` nova por ciclo. Dado incompleto não gera cobrança e o merge só é declarado liberado com as regras da branch verificadas. (#9)
+- Eventos internos `pending_action.created` e `pending_action.resolved`, emitidos depois do commit, e guia `docs/guias/eventos-e-transacoes.md`. (#9)
 
 ### Changed
 

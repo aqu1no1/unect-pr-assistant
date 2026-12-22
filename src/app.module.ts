@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AccountLinksModule } from './account-links/account-links.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
@@ -18,6 +19,7 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
 @Module({
 	imports: [
 		ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
+		EventEmitterModule.forRoot(),
 		LoggerModule,
 		DatabaseModule,
 		AuthModule,

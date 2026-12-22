@@ -178,3 +178,4 @@ O release é manual e sai sempre da `main`:
 - [Guia: webhook do GitHub](docs/guias/webhooks.md)
 - [Guia: rotinas periódicas](docs/guias/rotinas-periodicas.md)
 - [Guia: vinculação GitHub ↔ Telegram](docs/guias/vinculacao-telegram.md)
+- [Guia: eventos e transações](docs/guias/eventos-e-transacoes.md)
