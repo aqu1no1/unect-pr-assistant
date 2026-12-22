@@ -1,7 +1,7 @@
 import { DelayedError } from 'bullmq';
 import { GithubError, GithubErrorKind } from '@/github/github.error.js';
 import { ResourceLockedError } from './resource-lock.js';
-import { LOCKED_RETRY_DELAY_MS, runJob } from './run-job.js';
+import { LOCKED_RETRY_DELAY_MS, RescheduleJobError, runJob } from './run-job.js';
 import { fakeJob } from './testing/fake-job.js';
 
 const NOW = 1_800_000_000_000;
@@ -51,6 +51,15 @@ describe('runJob', () => {
 
 		await expect(runJob(job, 'token', () => Promise.reject(rateLimited(120)))).rejects.toBeInstanceOf(DelayedError);
 		expect(job.moveToDelayed).toHaveBeenCalledWith(NOW + 120_000, 'token');
+	});
+
+	it('adia o job pelo tempo pedido por quem executa', async () => {
+		const job = fakeJob('PROCESS', {});
+
+		await expect(
+			runJob(job, 'token', () => Promise.reject(new RescheduleJobError(45_000, 'fora do horário'))),
+		).rejects.toBeInstanceOf(DelayedError);
+		expect(job.moveToDelayed).toHaveBeenCalledWith(NOW + 45_000, 'token');
 	});
 
 	it('trata rate limit sem tempo de espera como falha comum', async () => {

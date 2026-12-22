@@ -21,3 +21,4 @@ process.env.BOT_BACKEND_SERVICE_TOKEN = 'token-de-servico-usado-so-nos-testes';
 process.env.TELEGRAM_LINK_TOKEN_TTL_MINUTES = '10';
 process.env.QUEUES_ENABLED = 'false';
 process.env.REDIS_HOST ??= '127.0.0.1';
+process.env.NOTIFICATIONS_PROVIDER = 'mock';

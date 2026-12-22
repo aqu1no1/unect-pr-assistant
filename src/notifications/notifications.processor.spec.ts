@@ -15,7 +15,10 @@ import { NotificationsProcessor } from './notifications.processor.js';
 const data: NotificationJobData = { notificationId: 'notificacao-1', correlationId: 'notificacao-1' };
 
 async function setup() {
-	const sender = { send: vi.fn<NotificationSender['send']>().mockResolvedValue(undefined) };
+	const sender = {
+		send: vi.fn<NotificationSender['send']>().mockResolvedValue(undefined),
+		plan: vi.fn<NotificationSender['plan']>().mockResolvedValue(undefined),
+	};
 	const notifications = { update: vi.fn<() => Promise<{ affected: number }>>().mockResolvedValue({ affected: 1 }) };
 	const moduleRef = await Test.createTestingModule({
 		providers: [
@@ -38,6 +41,24 @@ describe('NotificationsProcessor', () => {
 			isLastAttempt: false,
 		});
 		expect(notifications.update).not.toHaveBeenCalled();
+	});
+
+	it('planeja lembretes e escalonamentos no job agendado', async () => {
+		const { sender, processor } = await setup();
+
+		await processor.process(fakeJob(NotificationJob.PLAN, { correlationId: 'plan-notifications' }), 'token');
+
+		expect(sender.plan).toHaveBeenCalledWith({ correlationId: 'plan-notifications', isLastAttempt: false });
+		expect(sender.send).not.toHaveBeenCalled();
+	});
+
+	it('recusa o envio sem notificationId', async () => {
+		const { sender, processor } = await setup();
+
+		await expect(
+			processor.process(fakeJob(NotificationJob.SEND, { correlationId: 'sem-id' }), 'token'),
+		).rejects.toBeInstanceOf(UnrecoverableError);
+		expect(sender.send).not.toHaveBeenCalled();
 	});
 
 	it('relança falha temporária para tentar de novo', async () => {

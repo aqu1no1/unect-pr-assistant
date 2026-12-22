@@ -8,6 +8,9 @@ import { DatabaseModule } from './database/database.module.js';
 import { GithubModule } from './github/github.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LoggerModule } from './logger/logger.module.js';
+import { NotificationDeliveryService } from './notifications/notification-delivery.service.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { NotificationsWorkerModule } from './notifications/notifications-worker.module.js';
 import { PrSyncWorkerModule } from './pull-requests/pr-sync-worker.module.js';
 import { PullRequestReconciliationService } from './pull-requests/pull-request-reconciliation.service.js';
 import { PullRequestsModule } from './pull-requests/pull-requests.module.js';
@@ -34,6 +37,11 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
 		GithubEventsWorkerModule.register({
 			imports: [WebhooksModule],
 			handler: { useExisting: GithubEventProcessingService },
+		}),
+		NotificationsModule,
+		NotificationsWorkerModule.register({
+			imports: [NotificationsModule],
+			handler: { useExisting: NotificationDeliveryService },
 		}),
 		AccountLinksModule,
 		HealthModule,

@@ -58,6 +58,14 @@ curl http://localhost:3000/health
 | `RECONCILE_INTERVAL_MINUTES` | não | Minutos entre reconciliações de PRs, de 1 a 1440 (padrão `15`) |
 | `BOT_BACKEND_SERVICE_TOKEN` | sim | Token que o n8n usa para chamar a API, com pelo menos 32 caracteres (`openssl rand -hex 32`) |
 | `TELEGRAM_LINK_TOKEN_TTL_MINUTES` | não | Validade do link de vinculação, de 1 a 60 minutos (padrão `10`) |
+| `SLA_REVIEW_HOURS`, `SLA_CHANGES_HOURS`, `SLA_BLOCKER_HOURS`, `SLA_MERGE_HOURS` | não | Prazos em horas úteis para review, correção, conflito ou check falhando e merge (padrão `24`, `48`, `24` e `24`) |
+| `NOTIFICATION_REMINDER_HOURS` | não | Intervalo mínimo entre lembretes da mesma pendência (padrão `24`) |
+| `ESCALATION_HOURS` | não | Horas úteis em aberto até avisar a gestão (padrão `72`) |
+| `BUSINESS_DAYS` | não | Dias úteis, de `0` (domingo) a `6` (sábado), separados por vírgula (padrão `1,2,3,4,5`) |
+| `BUSINESS_HOURS_START`, `BUSINESS_HOURS_END` | não | Horário comercial no `TZ`, em `HH:MM` (padrão `09:00` e `18:00`); avisos só saem dentro dele |
+| `NOTIFICATIONS_PROVIDER` | não | `mock` (padrão, CI e desenvolvimento) ou `n8n` (homologação e produção) |
+| `N8N_WEBHOOK_URL` | sim, com `n8n` | Webhook do n8n que entrega o aviso no Telegram |
+| `N8N_SERVICE_TOKEN` | sim, com `n8n` | Token que o sistema envia ao n8n, com pelo menos 32 caracteres e diferente de `BOT_BACKEND_SERVICE_TOKEN` |
 | `POSTGRES_HOST` | sim | Host do PostgreSQL |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | sim | Credenciais e banco do PostgreSQL (o Compose usa as mesmas) |
 | `POSTGRES_PORT` | não | Porta do PostgreSQL (padrão `5432`) |
@@ -79,6 +87,9 @@ Só vira variável o que muda entre ambientes, é segredo ou é decisão de prod
 | `POOL_SIZE` | 10 conexões | `src/database/data-source-options.ts` |
 | `JOB_RETRY_POLICY` | 5 tentativas, backoff a partir de 2 s | `src/queues/job-options.ts` |
 | `GITHUB_EVENTS_CONCURRENCY`, `PR_SYNC_CONCURRENCY`, `NOTIFICATIONS_CONCURRENCY` | 5, 2 e 1 | processor de cada fila |
+| `NOTIFICATIONS_RATE_LIMIT` | 1 aviso por segundo (decisão T4) | `src/notifications/notifications.processor.ts` |
+| `N8N_REQUEST_TIMEOUT_MS` | 10 s | `src/notifications/providers/n8n-notification.provider.ts` |
+| `NOTIFICATION_PLANNING_INTERVAL_MS` | 15 min | `src/notifications/notifications.scheduler.ts` |
 
 O banco guarda datas em `timestamptz`, então o `TZ` não altera o que é gravado: ele vale para datas formatadas e para regras de horário.
 
@@ -179,3 +190,4 @@ O release é manual e sai sempre da `main`:
 - [Guia: rotinas periódicas](docs/guias/rotinas-periodicas.md)
 - [Guia: vinculação GitHub ↔ Telegram](docs/guias/vinculacao-telegram.md)
 - [Guia: eventos e transações](docs/guias/eventos-e-transacoes.md)
+- [Notificações](docs/notificacoes.md)

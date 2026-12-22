@@ -1,6 +1,8 @@
 export enum NotificationStatus {
 	PENDING = 'PENDING',
+	ACCEPTED = 'ACCEPTED',
 	SENT = 'SENT',
 	FAILED = 'FAILED',
 	UNKNOWN = 'UNKNOWN',
+	CANCELLED = 'CANCELLED',
 }

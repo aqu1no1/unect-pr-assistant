@@ -166,3 +166,4 @@ O CI roda o mesmo comando sobre a imagem gerada, contra um PostgreSQL vazio.
 | `AddPullRequestTargetToWebhookEvents` | O PR de origem das entregas (repositório, número e `head_sha`) e o `github_updated_at` dos PRs. Entrega ainda `RECEIVED` seria ignorada depois de um novo `up` |
 | `AddSyncStatusToRepositories` | `last_synced_at` e `stale_since` dos repositórios. A próxima reconciliação preenche de novo |
 | `CreateAccountLinkRequestsTable` | Os pedidos de vinculação em andamento: a pessoa precisa pedir outro link. Os vínculos já feitos ficam em `users` |
+| `AddKindToNotifications` | O tipo de cada aviso (aviso, lembrete ou escalonamento). `ACCEPTED` vira `SENT` e `CANCELLED` vira `FAILED` |

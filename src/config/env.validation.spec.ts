@@ -71,6 +71,33 @@ describe('validateEnv', () => {
 		expect(env.GITHUB_RATE_LIMIT_RESERVE_RATIO).toBe(0.1);
 		expect(env.RECONCILE_INTERVAL_MINUTES).toBe(15);
 		expect(env.TELEGRAM_LINK_TOKEN_TTL_MINUTES).toBe(10);
+		expect(env).toMatchObject({
+			SLA_REVIEW_HOURS: 24,
+			SLA_CHANGES_HOURS: 48,
+			SLA_BLOCKER_HOURS: 24,
+			SLA_MERGE_HOURS: 24,
+			NOTIFICATION_REMINDER_HOURS: 24,
+			ESCALATION_HOURS: 72,
+			BUSINESS_DAYS: '1,2,3,4,5',
+			BUSINESS_HOURS_START: '09:00',
+			BUSINESS_HOURS_END: '18:00',
+			NOTIFICATIONS_PROVIDER: 'mock',
+		});
+	});
+
+	it('exige a URL e o token do n8n só com o provider n8n', () => {
+		const env = validateEnv({
+			...validEnv,
+			NOTIFICATIONS_PROVIDER: 'n8n',
+			N8N_WEBHOOK_URL: 'https://n8n.example.com/webhook/avisos',
+			N8N_SERVICE_TOKEN: 'outro-token-de-servico-com-32-caracteres',
+		});
+
+		expect(env.N8N_WEBHOOK_URL).toBe('https://n8n.example.com/webhook/avisos');
+		expect(captureError({ ...validEnv, NOTIFICATIONS_PROVIDER: 'n8n' }).variables).toEqual([
+			expect.stringContaining('N8N_WEBHOOK_URL'),
+			expect.stringContaining('N8N_SERVICE_TOKEN'),
+		]);
 	});
 
 	it('converte os IDs da GitHub App para número', () => {
@@ -162,6 +189,22 @@ describe('validateEnv', () => {
 		['TELEGRAM_LINK_TOKEN_TTL_MINUTES', { ...validEnv, TELEGRAM_LINK_TOKEN_TTL_MINUTES: '0' }],
 		['POSTGRES_HOST', { ...validEnv, POSTGRES_HOST: '' }],
 		['POSTGRES_PORT', { ...validEnv, POSTGRES_PORT: '0' }],
+		['SLA_REVIEW_HOURS', { ...validEnv, SLA_REVIEW_HOURS: '0' }],
+		['NOTIFICATION_REMINDER_HOURS', { ...validEnv, NOTIFICATION_REMINDER_HOURS: 'um dia' }],
+		['ESCALATION_HOURS', { ...validEnv, ESCALATION_HOURS: '0' }],
+		['BUSINESS_DAYS', { ...validEnv, BUSINESS_DAYS: 'seg,ter' }],
+		['BUSINESS_HOURS_START', { ...validEnv, BUSINESS_HOURS_START: '9h' }],
+		['BUSINESS_HOURS_END', { ...validEnv, BUSINESS_HOURS_END: '08:00' }],
+		['NOTIFICATIONS_PROVIDER', { ...validEnv, NOTIFICATIONS_PROVIDER: 'telegram' }],
+		[
+			'N8N_SERVICE_TOKEN',
+			{
+				...validEnv,
+				NOTIFICATIONS_PROVIDER: 'n8n',
+				N8N_WEBHOOK_URL: 'https://n8n.example.com/webhook/avisos',
+				N8N_SERVICE_TOKEN: validEnv.BOT_BACKEND_SERVICE_TOKEN,
+			},
+		],
 		['QUEUES_ENABLED', { ...validEnv, QUEUES_ENABLED: 'sim' }],
 		['QUEUES_ENABLED', { ...validEnv, NODE_ENV: 'production', QUEUES_ENABLED: 'false' }],
 		['REDIS_HOST', { ...validEnv, REDIS_HOST: '' }],

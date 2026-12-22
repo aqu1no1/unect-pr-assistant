@@ -4,6 +4,7 @@ export const NOTIFICATION_SENDER = Symbol('NOTIFICATION_SENDER');
 
 export interface NotificationSender {
 	send(notificationId: string, context: JobContext): Promise<void>;
+	plan(context: JobContext): Promise<void>;
 }
 
 export class DeliveryOutcomeUnknownError extends Error {

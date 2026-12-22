@@ -4,7 +4,20 @@ import { ResourceLockedError } from './resource-lock.js';
 
 export const LOCKED_RETRY_DELAY_MS = 1_000;
 
+export class RescheduleJobError extends Error {
+	constructor(
+		readonly delayMs: number,
+		reason: string,
+	) {
+		super(reason);
+		this.name = 'RescheduleJobError';
+	}
+}
+
 export function rescheduleDelayMs(error: unknown): number | null {
+	if (error instanceof RescheduleJobError) {
+		return error.delayMs;
+	}
 	if (error instanceof ResourceLockedError) {
 		return LOCKED_RETRY_DELAY_MS;
 	}
