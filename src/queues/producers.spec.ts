@@ -46,7 +46,19 @@ describe('Producers', () => {
 		expect(queues[Queue.NOTIFICATIONS].add).toHaveBeenCalledWith(
 			NotificationJob.SEND,
 			{ notificationId: 'notificacao-1', correlationId: 'notificacao-1' },
-			{ jobId: 'notification-notificacao-1' },
+			{ jobId: 'notification-notificacao-1', delay: 0 },
+		);
+	});
+
+	it('adia a notificação para o horário comercial', async () => {
+		const { queues, moduleRef } = await setup();
+
+		await moduleRef.get(NotificationsProducer).enqueue('notificacao-1', 60_000);
+
+		expect(queues[Queue.NOTIFICATIONS].add).toHaveBeenCalledWith(
+			NotificationJob.SEND,
+			{ notificationId: 'notificacao-1', correlationId: 'notificacao-1' },
+			{ jobId: 'notification-notificacao-1', delay: 60_000 },
 		);
 	});
 

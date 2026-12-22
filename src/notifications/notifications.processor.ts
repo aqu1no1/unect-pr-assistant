@@ -8,7 +8,12 @@ import { Queue } from '@/queues/queue.enum.js';
 import { runJob } from '@/queues/run-job.js';
 import { logFailedJob } from '@/queues/worker-events.js';
 import { Notification } from './entities/notification.entity.js';
-import { NotificationJob, type NotificationJobData } from './enums/notification-job.enum.js';
+import {
+	isNotificationJobData,
+	NotificationJob,
+	type NotificationJobData,
+	type NotificationsJobData,
+} from './enums/notification-job.enum.js';
 import { NotificationStatus } from './enums/notification-status.enum.js';
 import {
 	DeliveryOutcomeUnknownError,
@@ -18,7 +23,9 @@ import {
 
 export const NOTIFICATIONS_CONCURRENCY = 1;
 
-@Processor(Queue.NOTIFICATIONS, { concurrency: NOTIFICATIONS_CONCURRENCY })
+export const NOTIFICATIONS_RATE_LIMIT = { max: 1, duration: 1_000 };
+
+@Processor(Queue.NOTIFICATIONS, { concurrency: NOTIFICATIONS_CONCURRENCY, limiter: NOTIFICATIONS_RATE_LIMIT })
 export class NotificationsProcessor extends WorkerHost {
 	private readonly logger = new Logger(NotificationsProcessor.name);
 
@@ -29,11 +36,20 @@ export class NotificationsProcessor extends WorkerHost {
 		super();
 	}
 
-	async process(job: QueueJob<NotificationJobData>, token?: string): Promise<void> {
+	async process(job: QueueJob<NotificationsJobData>, token?: string): Promise<void> {
 		await runJob(job, token, async () => {
 			switch (jobName(Object.values(NotificationJob), job)) {
 				case NotificationJob.SEND:
-					await this.send(job);
+					if (!isNotificationJobData(job.data)) {
+						throw new UnrecoverableError(`Job ${NotificationJob.SEND} sem notificationId`);
+					}
+					await this.send(job.data, isLastAttempt(job));
+					return;
+				case NotificationJob.PLAN:
+					await this.sender.plan({
+						correlationId: job.data.correlationId,
+						isLastAttempt: isLastAttempt(job),
+					});
 					return;
 			}
 		});
@@ -44,10 +60,9 @@ export class NotificationsProcessor extends WorkerHost {
 		logFailedJob(this.logger, job, error);
 	}
 
-	private async send(job: QueueJob<NotificationJobData>): Promise<void> {
-		const { notificationId, correlationId } = job.data;
+	private async send({ notificationId, correlationId }: NotificationJobData, lastAttempt: boolean): Promise<void> {
 		try {
-			await this.sender.send(notificationId, { correlationId, isLastAttempt: isLastAttempt(job) });
+			await this.sender.send(notificationId, { correlationId, isLastAttempt: lastAttempt });
 		} catch (error) {
 			if (!(error instanceof DeliveryOutcomeUnknownError)) {
 				throw error;

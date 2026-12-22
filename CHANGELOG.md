@@ -53,6 +53,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Variável `TELEGRAM_LINK_TOKEN_TTL_MINUTES`, migration `CreateAccountLinkRequestsTable` e guia `docs/guias/vinculacao-telegram.md`. (#12)
 - Motor de pendências: a cada leitura do PR, regras puras calculam quem precisa agir (review, correção, conflito, check falhando ou merge) e desde quando, com ciclos e `dedup_key` nova por ciclo. Dado incompleto não gera cobrança e o merge só é declarado liberado com as regras da branch verificadas. (#9)
 - Eventos internos `pending_action.created` e `pending_action.resolved`, emitidos depois do commit, e guia `docs/guias/eventos-e-transacoes.md`. (#9)
+- Avisos no Telegram via n8n: aviso imediato quando a pendência nasce, lembrete no vencimento do prazo em horas úteis e depois no máximo um por intervalo, e escalonamento à gestão. Tudo deduplicado no banco por pendência e ciclo. (#11)
+- Autorização revalidada antes de cada envio (pendência aberta, pessoa ativa, Telegram vinculado e acesso ao projeto); o que deixou de valer é cancelado. Avisos só no horário comercial e só em chat privado. (#11)
+- Status `ACCEPTED` e `CANCELLED` e tipo do aviso em `notifications`; timeout fica `UNKNOWN` sem reenvio e `429` respeita o `Retry-After`. (#11)
+- Variáveis de prazos, horário comercial, escalonamento e do n8n (`NOTIFICATIONS_PROVIDER`, `N8N_WEBHOOK_URL`, `N8N_SERVICE_TOKEN`), migration `AddKindToNotifications` e `docs/notificacoes.md`. (#11)
 
 ### Changed
 

@@ -59,6 +59,47 @@ function OnlyDisabledOutsideProduction(): PropertyDecorator {
 	});
 }
 
+const TIME_OF_DAY = /^([01]\d|2[0-3]):[0-5]\d$/;
+const WEEKDAYS = /^[0-6](,[0-6])*$/;
+
+export const NOTIFICATION_PROVIDERS = ['mock', 'n8n'] as const;
+
+export type NotificationProviderName = (typeof NOTIFICATION_PROVIDERS)[number];
+
+function minutesOf(time: string): number {
+	const [hours, minutes] = time.split(':').map(Number);
+	return hours * 60 + minutes;
+}
+
+function EndsAfterBusinessStart(): PropertyDecorator {
+	return ValidateBy({
+		name: 'endsAfterBusinessStart',
+		validator: {
+			validate: (value: unknown, args) =>
+				typeof value === 'string' &&
+				TIME_OF_DAY.test(value) &&
+				typeof args?.object === 'object' &&
+				'BUSINESS_HOURS_START' in args.object &&
+				typeof args.object.BUSINESS_HOURS_START === 'string' &&
+				minutesOf(value) > minutesOf(args.object.BUSINESS_HOURS_START),
+			defaultMessage: () => '$property precisa ser depois de BUSINESS_HOURS_START',
+		},
+	});
+}
+
+function DiffersFromBotToken(): PropertyDecorator {
+	return ValidateBy({
+		name: 'differsFromBotToken',
+		validator: {
+			validate: (value: unknown, args) =>
+				typeof args?.object === 'object' &&
+				'BOT_BACKEND_SERVICE_TOKEN' in args.object &&
+				value !== args.object.BOT_BACKEND_SERVICE_TOKEN,
+			defaultMessage: () => '$property não pode ter o mesmo valor de BOT_BACKEND_SERVICE_TOKEN',
+		},
+	});
+}
+
 function toBoolean({ obj, key }: { obj: Record<string, unknown>; key: string }): unknown {
 	const value = obj[key];
 	if (value === undefined || value === true || value === false) {
@@ -182,6 +223,74 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@Min(1)
 	@Max(1440)
 	RECONCILE_INTERVAL_MINUTES: number = 15;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(720)
+	SLA_REVIEW_HOURS: number = 24;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(720)
+	SLA_CHANGES_HOURS: number = 48;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(720)
+	SLA_BLOCKER_HOURS: number = 24;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(720)
+	SLA_MERGE_HOURS: number = 24;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(720)
+	NOTIFICATION_REMINDER_HOURS: number = 24;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(2160)
+	ESCALATION_HOURS: number = 72;
+
+	@IsOptional()
+	@Matches(WEEKDAYS)
+	BUSINESS_DAYS: string = '1,2,3,4,5';
+
+	@IsOptional()
+	@Matches(TIME_OF_DAY)
+	BUSINESS_HOURS_START: string = '09:00';
+
+	@IsOptional()
+	@EndsAfterBusinessStart()
+	BUSINESS_HOURS_END: string = '18:00';
+
+	@IsOptional()
+	@IsIn(NOTIFICATION_PROVIDERS)
+	NOTIFICATIONS_PROVIDER: NotificationProviderName = 'mock';
+
+	@ValidateIf((variables: EnvironmentVariables) => variables.NOTIFICATIONS_PROVIDER === 'n8n')
+	@IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
+	N8N_WEBHOOK_URL: string;
+
+	@ValidateIf((variables: EnvironmentVariables) => variables.NOTIFICATIONS_PROVIDER === 'n8n')
+	@IsString()
+	@MinLength(32)
+	@DiffersFromBotToken()
+	N8N_SERVICE_TOKEN: string;
 
 	@IsOptional()
 	@Transform(toBoolean)

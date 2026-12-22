@@ -15,6 +15,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { inValues } from '@/database/check-expression.js';
 import { PendingAction } from '@/pending-actions/entities/pending-action.entity.js';
 import { User } from '@/users/entities/user.entity.js';
+import { NotificationKind } from '@/notifications/enums/notification-kind.enum.js';
 import { NotificationStatus } from '@/notifications/enums/notification-status.enum.js';
 
 @Entity({ name: 'notifications' })
@@ -23,6 +24,7 @@ import { NotificationStatus } from '@/notifications/enums/notification-status.en
 @Index('IDX_notifications_recipient_user_id', ['recipientUserId'])
 @Index('IDX_notifications_created_at', ['createdAt'])
 @Check('CHK_notifications_status', inValues('status', Object.values(NotificationStatus)))
+@Check('CHK_notifications_kind', inValues('kind', Object.values(NotificationKind)))
 @Check('CHK_notifications_attempts', `"attempts" >= 0`)
 export class Notification {
 	@PrimaryColumn({ name: 'id', type: 'uuid', primaryKeyConstraintName: 'PK_notifications' })
@@ -41,6 +43,9 @@ export class Notification {
 	@ManyToOne(() => User, { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'recipient_user_id', foreignKeyConstraintName: 'FK_notifications_recipient_user' })
 	recipientUser: Relation<User>;
+
+	@Column({ name: 'kind', type: 'varchar', length: 20, default: NotificationKind.NOTICE })
+	kind: NotificationKind;
 
 	@Column({ name: 'status', type: 'varchar', length: 20, default: NotificationStatus.PENDING })
 	status: NotificationStatus;

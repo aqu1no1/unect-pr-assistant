@@ -299,6 +299,7 @@ describe('Filas com Redis e PostgreSQL reais', () => {
 		});
 		const sent: string[] = [];
 		const sender: NotificationSender = {
+			plan: () => Promise.resolve(),
 			send: async (id) => {
 				sent.push(id);
 				await dataSource.getRepository(Notification).update({ id }, { status: NotificationStatus.SENT });
@@ -363,6 +364,7 @@ describe('Filas com Redis e PostgreSQL reais', () => {
 		const notification = await saveNotification();
 		const attempts: string[] = [];
 		const sender: NotificationSender = {
+			plan: () => Promise.resolve(),
 			send: (id) => {
 				attempts.push(id);
 				return Promise.reject(new DeliveryOutcomeUnknownError(id));
@@ -388,6 +390,7 @@ describe('Filas com Redis e PostgreSQL reais', () => {
 		const notification = await saveNotification();
 		const attempts: string[] = [];
 		const sender: NotificationSender = {
+			plan: () => Promise.resolve(),
 			send: async (id) => {
 				attempts.push(id);
 				if (attempts.length < 2) {
