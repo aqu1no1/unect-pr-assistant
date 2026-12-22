@@ -475,8 +475,8 @@ describe('Reconciliação agendada', () => {
 
 		expect(await queue.getJobSchedulersCount()).toBe(1);
 		const jobs = await queue.getJobs(['waiting', 'delayed', 'prioritized']);
-		expect(jobs.filter((job) => job.name === PrSyncJob.RECONCILE_ALL)).toHaveLength(1);
-		expect(jobs.filter((job) => job.name === PrSyncJob.RECONCILE_REPOSITORY)).toHaveLength(1);
+		const names = jobs.map(({ name }) => name).toSorted((a, b) => a.localeCompare(b));
+		expect(names).toEqual([PrSyncJob.RECONCILE_ALL, PrSyncJob.RECONCILE_REPOSITORY]);
 	});
 });
 
