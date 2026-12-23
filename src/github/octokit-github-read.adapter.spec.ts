@@ -438,6 +438,30 @@ describe('OctokitGithubReadAdapter (contrato)', () => {
 			expect(secondRequest.headers.get('if-none-match')).toBe('"v1"');
 			expect(second).toEqual(first);
 		});
+
+		it('devolve os check runs certos quando a lista paginada volta com 304', async () => {
+			const { adapter, github } = createTestAdapter();
+			const checksPath = `/repos/acme/api/commits/${SHA}/check-runs`;
+			github
+				.on(
+					'GET',
+					`${checksPath}?per_page=100`,
+					{ body: fixture('check-runs-page-2'), headers: { etag: '"checks"' } },
+					{ status: 304, headers: { etag: '"checks"' } },
+				)
+				.on(
+					'GET',
+					`/repos/acme/api/commits/${SHA}/status`,
+					{ body: fixture('combined-status'), headers: { etag: '"status"' } },
+					{ status: 304, headers: { etag: '"status"' } },
+				);
+
+			const first = await adapter.getCommitChecks(repository, SHA);
+			const second = await adapter.getCommitChecks(repository, SHA);
+
+			expect(first.checkRuns).toEqual([{ name: 'build', status: 'in_progress', conclusion: null }]);
+			expect(second).toEqual(first);
+		});
 	});
 
 	describe('segurança', () => {

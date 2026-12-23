@@ -87,6 +87,7 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 ### Fixed
 
 - Depois de uma noite ou fim de semana saíam dois lembretes seguidos da mesma pendência. Agora o próximo lembrete conta `NOTIFICATION_REMINDER_HOURS` desde o último lembrete planejado. (#47)
+- Depois de um `304` do GitHub, os check runs voltavam vazios: o cache de ETag guardava o corpo que a paginação altera. Isso escondia a pendência de merge enquanto os checks não mudavam. (#45)
 
 ### Removed
 
@@ -94,5 +95,6 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 
 ### Security
 
+- O Nginx bloqueia `/metrics` em qualquer grafia (maiúsculas, barra final ou barras repetidas), não só no caminho exato. (#42)
 - Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
 - O log HTTP deixa de registrar a query das URLs, que no callback do OAuth traz `code` e `state`. (#12)
