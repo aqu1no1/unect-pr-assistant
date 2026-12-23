@@ -4,6 +4,7 @@ import { UnrecoverableError } from 'bullmq';
 import type { Repository } from 'typeorm';
 import { AccessPolicy } from '@/auth/access-policy.service.js';
 import { hasGlobalView } from '@/auth/global-roles.js';
+import { notificationDeliveryFailures } from '@/metrics/counters.js';
 import { PendingActionStatus } from '@/pending-actions/enums/pending-action-status.enum.js';
 import { PullRequestState } from '@/pull-requests/enums/pull-request-state.enum.js';
 import type { JobContext } from '@/queues/job-context.js';
@@ -33,6 +34,16 @@ const DELIVERED_STATUS: Record<DeliveryResult, NotificationStatus> = {
 };
 
 const UNKNOWN_OUTCOME_CODE = 'OUTCOME_UNKNOWN';
+
+function failureCode(error: unknown): string {
+	if (error instanceof DeliveryOutcomeUnknownError) {
+		return UNKNOWN_OUTCOME_CODE;
+	}
+	if (error instanceof PermanentDeliveryError || error instanceof TemporaryDeliveryError) {
+		return error.code;
+	}
+	return 'UNEXPECTED';
+}
 
 @Injectable()
 export class NotificationDeliveryService implements NotificationSender {
@@ -79,6 +90,7 @@ export class NotificationDeliveryService implements NotificationSender {
 			await this.finish(notification, DELIVERED_STATUS[result], null);
 			this.logger.log({ correlationId, notificationId, kind: notification.kind, result }, 'Aviso enviado');
 		} catch (error) {
+			notificationDeliveryFailures.inc({ code: failureCode(error) });
 			if (error instanceof DeliveryOutcomeUnknownError) {
 				await this.recordAttempt(notification, UNKNOWN_OUTCOME_CODE);
 				throw error;

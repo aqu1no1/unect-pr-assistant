@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
 import type { EnvironmentVariables } from '@/config/env.validation.js';
+import { LogContextBinder } from './log-context.binder.js';
 import { buildPinoHttpOptions } from './pino-options.js';
 
 @Module({
@@ -16,5 +17,6 @@ import { buildPinoHttpOptions } from './pino-options.js';
 			}),
 		}),
 	],
+	providers: [LogContextBinder],
 })
 export class LoggerModule {}
