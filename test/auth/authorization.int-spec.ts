@@ -9,6 +9,7 @@ import {
 	type DynamicModule,
 	type INestApplication,
 } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import type { NextFunction, Request, Response } from 'express';
 import request from 'supertest';
@@ -23,6 +24,7 @@ import { Public } from '@/auth/decorators/public.decorator.js';
 import { Roles } from '@/auth/decorators/roles.decorator.js';
 import { ALL_ROLES, GLOBAL_ROLES } from '@/auth/global-roles.js';
 import { ProjectResource } from '@/auth/project-resource.enum.js';
+import { validateEnv } from '@/config/env.validation.js';
 import { User } from '@/users/entities/user.entity.js';
 import { UserRole } from '@/users/enums/user-role.enum.js';
 import { createTestDataSource, resetSchema } from '@test/database/test-database.js';
@@ -113,7 +115,11 @@ beforeAll(async () => {
 	fixture = await seedAccessFixture(dataSource);
 
 	const moduleRef = await Test.createTestingModule({
-		imports: [TestDatabaseModule.register(dataSource), AuthModule],
+		imports: [
+			ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, validate: validateEnv }),
+			TestDatabaseModule.register(dataSource),
+			AuthModule,
+		],
 		controllers: [ProbeController],
 	}).compile();
 	app = moduleRef.createNestApplication({ logger: false });

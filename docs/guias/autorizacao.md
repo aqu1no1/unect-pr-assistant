@@ -10,7 +10,7 @@ O acesso depende de duas coisas ao mesmo tempo: o **papel** da pessoa e o **vín
 | `DEVELOPMENT_MANAGER` | gerente | todos os projetos ativos, leitura de gestão e administração |
 | `PROJECT_DIRECTOR` | diretor | todos os projetos ativos, leitura de gestão e administração |
 
-Fonte: decisões A1 a A7 em [`docs/decisoes.md`](../decisoes.md). Gerente e diretor estão em `GLOBAL_ROLES` (`src/auth/global-roles.ts`). Ninguém altera o próprio papel (A4); essa regra é aplicada pelas rotas de administração (#13).
+Fonte: decisões A1 a A7 em [`docs/decisoes.md`](../decisoes.md). Gerente e diretor estão em `GLOBAL_ROLES` (`src/auth/global-roles.ts`). Ninguém altera o próprio papel (A4); essa regra é aplicada pelas rotas de administração ([consultas e administração](consultas-e-paginacao.md#administração)).
 
 Regras que valem para todos os papéis:
 
@@ -26,6 +26,7 @@ Regras que valem para todos os papéis:
 | `@Roles([...])` | `decorators/roles.decorator.ts` | papéis aceitos na rota; método sobrepõe a classe |
 | `@ProjectAccess({ resource, param })` | `decorators/project-access.decorator.ts` | diz qual parâmetro identifica o recurso de projeto |
 | `@CurrentUser()` | `decorators/current-user.decorator.ts` | entrega o `AuthenticatedUser` que a autenticação colocou na request |
+| `ServiceUserGuard` | `guards/service-user.guard.ts` | autentica o n8n e identifica a pessoa pelo Telegram vinculado |
 | `RolesGuard` | `guards/roles.guard.ts` | nega por padrão (A7), exige usuário ativo e papel |
 | `ProjectAccessGuard` | `guards/project-access.guard.ts` | chama a `AccessPolicy` com o recurso da rota |
 | `AccessPolicy` | `access-policy.service.ts` | política central |

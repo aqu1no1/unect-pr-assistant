@@ -192,5 +192,6 @@ O release é manual e sai sempre da `main`:
 - [Guia: rotinas periódicas](docs/guias/rotinas-periodicas.md)
 - [Guia: vinculação GitHub ↔ Telegram](docs/guias/vinculacao-telegram.md)
 - [Guia: eventos e transações](docs/guias/eventos-e-transacoes.md)
+- [Guia: consultas, paginação e administração](docs/guias/consultas-e-paginacao.md)
 - [Notificações](docs/notificacoes.md)
 - [Operação: health, métricas e runbook](docs/operacao.md)

@@ -61,6 +61,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Correlation ID, fila e job em todo log feito dentro de um job, inclusive no log de falha. (#15)
 - `GET /metrics` no formato Prometheus, protegido pela variável nova `METRICS_TOKEN`: idade da última sincronização e repositórios desatualizados, jobs por fila e estado, falhas do GitHub e do envio de avisos, entregas e avisos por status. (#15)
 - Runbook e alertas sugeridos em `docs/operacao.md`. (#15)
+- Autenticação do n8n por token de serviço com a pessoa identificada pelo Telegram vinculado (`x-telegram-user-id`). (#13)
+- Consultas `GET /api/projects`, `/api/projects/:projectId/pull-requests` (filtros por estado, autor e pendência), `/api/pull-requests/:id`, `/api/me/pending-actions` e a visão de gestão `/api/management/overdue-pending-actions`, com paginação de teto 100 e ordenação por lista branca. (#13)
+- Administração em `/api/admin` para gerente e diretor: usuários, projetos, repositórios e vínculos, com auditoria de toda escrita e sincronização inicial do repositório cadastrado. (#13)
+- Guia `docs/guias/consultas-e-paginacao.md`. (#13)
 
 ### Changed
 
