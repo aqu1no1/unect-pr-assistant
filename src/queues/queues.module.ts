@@ -7,6 +7,7 @@ import type { EnvironmentVariables } from '@/config/env.validation.js';
 import { Notification } from '@/notifications/entities/notification.entity.js';
 import { NotificationsProducer } from '@/notifications/notifications.producer.js';
 import { PrSyncProducer } from '@/pull-requests/pr-sync.producer.js';
+import { RetentionProducer } from '@/retention/retention.producer.js';
 import { WebhookEvent } from '@/webhooks/entities/webhook-event.entity.js';
 import { GithubEventsProducer } from '@/webhooks/github-events.producer.js';
 import { DisabledQueue } from './disabled-queue.js';
@@ -21,7 +22,7 @@ import { ResourceLock } from './resource-lock.js';
 
 const QUEUES = Object.values(Queue);
 
-const PRODUCERS = [GithubEventsProducer, PrSyncProducer, NotificationsProducer];
+const PRODUCERS = [GithubEventsProducer, PrSyncProducer, NotificationsProducer, RetentionProducer];
 
 const registeredQueues = BullModule.registerQueue(...QUEUES.map((name) => ({ name })));
 

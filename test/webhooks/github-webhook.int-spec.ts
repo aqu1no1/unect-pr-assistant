@@ -20,6 +20,7 @@ import { PullRequest } from '@/pull-requests/entities/pull-request.entity.js';
 import { PullRequestState } from '@/pull-requests/enums/pull-request-state.enum.js';
 import { Queue } from '@/queues/queue.enum.js';
 import { QueuesModule } from '@/queues/queues.module.js';
+import { RateLimitModule } from '@/rate-limit/rate-limit.module.js';
 import { Repository } from '@/repositories/entities/repository.entity.js';
 import { WebhookEvent } from '@/webhooks/entities/webhook-event.entity.js';
 import { GithubEventJob } from '@/webhooks/enums/github-event-job.enum.js';
@@ -154,6 +155,7 @@ beforeAll(async () => {
 			TypeOrmModule.forRoot(createDataSourceOptions(testDatabaseEnv(loadTestEnv()))),
 			AuthModule,
 			QueuesModule.forRoot(),
+			RateLimitModule,
 			WebhooksModule,
 		],
 	})

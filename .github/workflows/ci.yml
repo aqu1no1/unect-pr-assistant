@@ -262,6 +262,7 @@ jobs:
           curl -fsk https://localhost/health/ready | grep -q '"status":"ok"'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/health/live)" = 301
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/metrics)" = 404
+          curl -sk -D - -o /dev/null https://localhost/health/live | grep -qi "^content-security-policy: default-src 'none'"
 
           psql_in smoke "INSERT INTO projects (id, name) VALUES (gen_random_uuid(), 'Projeto do backup')"
           stack smoke exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner' > "$work/backup.dump"

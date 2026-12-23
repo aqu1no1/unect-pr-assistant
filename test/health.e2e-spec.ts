@@ -29,6 +29,33 @@ describe('Health (e2e)', () => {
 		await request(app.getHttpServer()).get('/metrics').expect(404);
 	});
 
+	it('manda os headers de segurança e nada de x-powered-by', async () => {
+		const response = await request(app.getHttpServer()).get('/health').expect(200);
+
+		expect(response.headers['content-security-policy']).toContain("default-src 'none'");
+		expect(response.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+		expect(response.headers['x-content-type-options']).toBe('nosniff');
+		expect(response.headers['referrer-policy']).toBe('no-referrer');
+		expect(response.headers['strict-transport-security']).toBeDefined();
+		expect(response.headers['x-powered-by']).toBeUndefined();
+	});
+
+	it('não libera CORS para outra origem', async () => {
+		const response = await request(app.getHttpServer())
+			.options('/api/projects')
+			.set({ origin: 'https://atacante.example', 'access-control-request-method': 'GET' });
+
+		expect(response.headers['access-control-allow-origin']).toBeUndefined();
+	});
+
+	it('recusa corpo JSON acima do limite', async () => {
+		await request(app.getHttpServer())
+			.post('/api/telegram-links')
+			.set('content-type', 'application/json')
+			.send(JSON.stringify({ telegramUserId: '1', filler: 'x'.repeat(1_100_000) }))
+			.expect(413);
+	});
+
 	it('mantém o health fora do prefixo da API', async () => {
 		await request(app.getHttpServer()).get('/api/health').expect(404);
 	});

@@ -54,3 +54,10 @@ Datas ficam em `timestamptz`. A reconciliação usa intervalo e não depende de 
 - [ ] Log de quantidade e duração
 - [ ] Fuso explícito quando a regra é de calendário
 - [ ] Teste chamando o handler direto, sem esperar o agendamento
+
+## Outras rotinas
+
+| Agendamento | Fila | Quando | O que faz |
+|---|---|---|---|
+| `plan-notifications` | `notifications` | a cada 15 minutos | Planeja lembretes e escalonamentos ([notificações](../notificacoes.md)) |
+| `retention-purge` | `maintenance` | todo dia às 03:00 no fuso `TZ` | Apaga o que passou do prazo de retenção ([segurança](../seguranca.md#retenção)) |

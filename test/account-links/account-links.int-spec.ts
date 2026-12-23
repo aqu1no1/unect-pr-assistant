@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import request from 'supertest';
 import type { DataSource } from 'typeorm';
-import { ACCOUNT_LINK_RATE_LIMIT } from '@/account-links/account-links.constants.js';
+import { ACCOUNT_LINK_RATE_LIMIT } from '@/rate-limit/rate-limits.js';
 import { AccountLinksModule } from '@/account-links/account-links.module.js';
 import { AccountLinkRequest } from '@/account-links/entities/account-link-request.entity.js';
 import { AccountLinkRefusal } from '@/account-links/enums/account-link-refusal.enum.js';
@@ -19,6 +19,7 @@ import { GITHUB_OAUTH_PORT, type GithubOauthPort } from '@/github/github-oauth.p
 import { GithubError, GithubErrorKind } from '@/github/github.error.js';
 import { LoggerModule } from '@/logger/logger.module.js';
 import { QueuesModule } from '@/queues/queues.module.js';
+import { RateLimitModule } from '@/rate-limit/rate-limit.module.js';
 import { User } from '@/users/entities/user.entity.js';
 import { UserRole } from '@/users/enums/user-role.enum.js';
 import { UserStatus } from '@/users/enums/user-status.enum.js';
@@ -108,6 +109,7 @@ beforeAll(async () => {
 			TypeOrmModule.forRoot(createDataSourceOptions(testDatabaseEnv(loadTestEnv()))),
 			AuthModule,
 			QueuesModule.forRoot(),
+			RateLimitModule,
 			AccountLinksModule,
 		],
 	})

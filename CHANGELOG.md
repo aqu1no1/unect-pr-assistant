@@ -65,6 +65,11 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Consultas `GET /api/projects`, `/api/projects/:projectId/pull-requests` (filtros por estado, autor e pendência), `/api/pull-requests/:id`, `/api/me/pending-actions` e a visão de gestão `/api/management/overdue-pending-actions`, com paginação de teto 100 e ordenação por lista branca. (#13)
 - Administração em `/api/admin` para gerente e diretor: usuários, projetos, repositórios e vínculos, com auditoria de toda escrita e sincronização inicial do repositório cadastrado. (#13)
 - Guia `docs/guias/consultas-e-paginacao.md`. (#13)
+- Rotina diária de retenção na fila nova `maintenance`: entregas do GitHub, avisos, PRs fechados, pendências encerradas, auditoria e pedidos de vinculação vencidos, com prazos nas variáveis novas `RETENTION_*`. (#14)
+- Rate limit do webhook do GitHub por IP real, com contagem no Redis compartilhada entre réplicas. (#14)
+- Headers de segurança com Helmet (CSP `default-src 'none'`, HSTS, `no-referrer`). (#14)
+- Teste que varre as rotas registradas: toda rota declara papéis, e as públicas ficam numa lista explícita. (#14)
+- Threat model, retenção e rotação de segredos em `docs/seguranca.md`. (#14)
 - Testes de aceitação de ponta a ponta: review pedida com aviso e lembrete únicos, changes requested e novo ciclo, conflito e `mergeable` desconhecido, PR mergeado, vínculo encerrado, webhook forjado ou repetido e visibilidade por papel. (#16)
 - `docker-compose.prod.yml` com app, migrations controladas, PostgreSQL, Redis com senha e Nginx com HTTPS. (#16)
 - Smoke da stack de produção no CI, com backup e restore testados num ambiente limpo. (#16)
@@ -72,6 +77,8 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 
 ### Changed
 
+- Os logs mascaram chaves sensíveis (tokens, segredos, assinaturas, `authorization`, `payload`, `body`) em qualquer profundidade, não só nos caminhos conhecidos. (#14)
+- O rate limit saiu do módulo de vinculação para o `RateLimitModule`, com um limite nomeado por grupo de rota. (#14)
 - O healthcheck da imagem Docker usa `/health/live`. `/health` continua como liveness, e as respostas de health trazem só `status` e o status de cada dependência. (#15)
 - Um único `tsconfig.json` para build, typecheck e testes, e um único `vitest.config.ts` com os projetos `unit` e `e2e`. (#27)
 - O lint bloqueia imports com `../` (`no-restricted-imports`), e o README documenta o alias `@test/`. (#31)
