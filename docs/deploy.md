@@ -40,6 +40,8 @@ O mesmo arquivo serve ao Compose e à aplicação. Além das variáveis do [READ
 | `ACME_WEBROOT` | Pasta do desafio do Let's Encrypt (opcional) |
 | `REDIS_PASSWORD` | Obrigatória aqui |
 
+Variáveis exportadas no shell têm prioridade sobre o `.env` na interpolação do Compose: rode o deploy num shell sem `POSTGRES_*` ou `REDIS_*` exportados.
+
 `POSTGRES_HOST`, `POSTGRES_PORT`, `REDIS_HOST` e `REDIS_PORT` são fixados pelo Compose e podem ficar fora do `.env`. `NODE_ENV` é sempre `production`.
 
 ## Subir e atualizar

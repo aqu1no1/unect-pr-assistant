@@ -227,6 +227,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          unset POSTGRES_HOST POSTGRES_PORT POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB
           work="$RUNNER_TEMP/smoke"
           mkdir -p "$work/tls"
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
