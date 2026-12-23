@@ -1,4 +1,5 @@
 import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, Max, Min } from 'class-validator';
+import { IsOmittable } from '@/common/validation.js';
 import { ProjectStatus } from '@/projects/enums/project-status.enum.js';
 
 export class CreateProjectDto {
@@ -6,7 +7,7 @@ export class CreateProjectDto {
 	@Length(1, 120)
 	name: string;
 
-	@IsOptional()
+	@IsOmittable()
 	@IsInt()
 	@Min(1)
 	@Max(10)
@@ -16,22 +17,22 @@ export class CreateProjectDto {
 	@IsUUID()
 	mergeOwnerUserId?: string | null;
 
-	@IsOptional()
+	@IsOmittable()
 	@IsBoolean()
 	notifyTeamReviews?: boolean;
 
-	@IsOptional()
+	@IsOmittable()
 	@IsBoolean()
 	exposePrTitle?: boolean;
 }
 
 export class UpdateProjectDto extends CreateProjectDto {
-	@IsOptional()
+	@IsOmittable()
 	@IsString()
 	@Length(1, 120)
 	declare name: string;
 
-	@IsOptional()
+	@IsOmittable()
 	@IsEnum(ProjectStatus)
 	status?: ProjectStatus;
 }
