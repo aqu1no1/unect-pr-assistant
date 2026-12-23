@@ -4,6 +4,7 @@ import type { SerializedRequest } from 'pino';
 import type { Options } from 'pino-http';
 import { Environment } from '@/config/environment.enum.js';
 import type { LogLevel } from '@/config/log-level.js';
+import { REDACTED, redactSensitive } from './redact.js';
 
 export const REQUEST_ID_HEADER = 'x-request-id';
 
@@ -42,7 +43,8 @@ export function withoutQuery(request: SerializedRequest): SerializedRequest {
 export function buildPinoHttpOptions(environment: Environment, level: LogLevel): Options {
 	return {
 		level,
-		redact: { paths: REDACTED_PATHS, censor: '[REDACTED]' },
+		redact: { paths: REDACTED_PATHS, censor: REDACTED },
+		formatters: { log: redactSensitive },
 		serializers: { req: withoutQuery },
 		genReqId: resolveRequestId,
 		autoLogging: { ignore: (req) => IGNORED_ROUTES.has((req.url ?? '').split('?', 1)[0]) },

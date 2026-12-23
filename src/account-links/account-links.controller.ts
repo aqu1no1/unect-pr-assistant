@@ -11,13 +11,14 @@ import {
 	Res,
 	UseGuards,
 } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { Public } from '@/auth/decorators/public.decorator.js';
 import { ServiceTokenGuard } from '@/auth/guards/service-token.guard.js';
 import { ACCOUNT_LINKS_ROUTE } from './account-links.constants.js';
 import { AccountLinksService, type AccountLinkStart } from './account-links.service.js';
 import { TelegramUserDto } from './dto/telegram-user.dto.js';
+import { ACCOUNT_LINK_RATE_LIMIT, onlyRateLimit } from '@/rate-limit/rate-limits.js';
 import { TelegramUserThrottlerGuard } from './guards/telegram-user-throttler.guard.js';
 import { LINK_PAGE_HEADERS, renderLinkPage, type LinkOutcome } from './link-page.js';
 
@@ -30,6 +31,7 @@ function sendPage(response: Response, outcome: LinkOutcome): void {
 }
 
 @Public()
+@SkipThrottle(onlyRateLimit(ACCOUNT_LINK_RATE_LIMIT.name))
 @Controller(ACCOUNT_LINKS_ROUTE)
 export class AccountLinksController {
 	constructor(private readonly accountLinks: AccountLinksService) {}

@@ -56,6 +56,10 @@ curl http://localhost:3000/health
 | `GITHUB_READ_BRANCH_RULES` | não | `false` (padrão) ou `true`: lê as regras de branch |
 | `GITHUB_RATE_LIMIT_RESERVE_RATIO` | não | Parte da cota do GitHub reservada aos webhooks, de 0 a 0.9 (padrão `0.1`) |
 | `RECONCILE_INTERVAL_MINUTES` | não | Minutos entre reconciliações de PRs, de 1 a 1440 (padrão `15`) |
+| `RETENTION_WEBHOOK_EVENTS_DAYS` | não | Dias que as entregas do GitHub ficam guardadas (padrão `30`) |
+| `RETENTION_NOTIFICATIONS_DAYS` | não | Dias que os avisos ficam guardados (padrão `90`) |
+| `RETENTION_CLOSED_PRS_DAYS` | não | Dias que PRs fechados e pendências encerradas ficam guardados (padrão `180`) |
+| `RETENTION_AUDIT_LOGS_DAYS` | não | Dias que a auditoria fica guardada, de 30 a 3650 (padrão `365`) |
 | `BOT_BACKEND_SERVICE_TOKEN` | sim | Token que o n8n usa para chamar a API, com pelo menos 32 caracteres (`openssl rand -hex 32`) |
 | `TELEGRAM_LINK_TOKEN_TTL_MINUTES` | não | Validade do link de vinculação, de 1 a 60 minutos (padrão `10`) |
 | `SLA_REVIEW_HOURS`, `SLA_CHANGES_HOURS`, `SLA_BLOCKER_HOURS`, `SLA_MERGE_HOURS` | não | Prazos em horas úteis para review, correção, conflito ou check falhando e merge (padrão `24`, `48`, `24` e `24`) |
@@ -195,3 +199,4 @@ O release é manual e sai sempre da `main`:
 - [Guia: consultas, paginação e administração](docs/guias/consultas-e-paginacao.md)
 - [Notificações](docs/notificacoes.md)
 - [Operação: health, métricas e runbook](docs/operacao.md)
+- [Segurança: threat model, retenção e rotação de segredos](docs/seguranca.md)

@@ -1,10 +1,12 @@
 import { IncomingMessage, ServerResponse } from 'node:http';
+import { generateKeyPairSync } from 'node:crypto';
 import { Socket } from 'node:net';
 import { Writable } from 'node:stream';
 import { pino } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { Environment } from '@/config/environment.enum.js';
 import { buildPinoHttpOptions, REQUEST_ID_HEADER, resolveRequestId } from './pino-options.js';
+import { redactSensitive } from './redact.js';
 
 function captureLogs(): { stream: Writable; lines: string[] } {
 	const lines: string[] = [];
@@ -64,6 +66,56 @@ describe('buildPinoHttpOptions', () => {
 		const output = lines.join('');
 		expect(output).toContain('/api/telegram-links/callback');
 		expect(output).not.toMatch(/codigo-secreto|estado-secreto/);
+	});
+
+	it('mascara segredos em qualquer profundidade e não registra payloads', () => {
+		const options = buildPinoHttpOptions(Environment.PRODUCTION, 'info');
+		const { stream, lines } = captureLogs();
+		const logger = pino({ level: 'info', redact: options.redact, formatters: options.formatters }, stream);
+		const privateKey = generateKeyPairSync('rsa', { modulusLength: 1024 })
+			.privateKey.export({ type: 'pkcs8', format: 'pem' })
+			.toString();
+
+		logger.info(
+			{
+				deliveryId: 'entrega-1',
+				job: { data: { github: { auth: { token: 'ghs_profundo', privateKey } } } },
+				retries: [{ headers: { Authorization: 'Bearer token-na-lista' } }],
+				n8n: { serviceToken: 'token-do-n8n', response: { body: '{"mensagem":"conteúdo"}' } },
+				webhook: {
+					signature: 'sha256=assinatura-funda',
+					payload: { pull_request: { title: 'segredo do PR' } },
+				},
+				oauth: { clientSecret: 'segredo-oauth', accessToken: 'gho_token' },
+			},
+			'evento',
+		);
+
+		const output = lines.join('');
+		for (const secret of [
+			'ghs_profundo',
+			'PRIVATE KEY',
+			'token-na-lista',
+			'token-do-n8n',
+			'conteúdo',
+			'assinatura-funda',
+			'segredo do PR',
+			'segredo-oauth',
+			'gho_token',
+		]) {
+			expect(output).not.toContain(secret);
+		}
+		expect(JSON.parse(output)).toMatchObject({ deliveryId: 'entrega-1', msg: 'evento' });
+	});
+
+	it('mantém erros e valores comuns como estão', () => {
+		const error = new Error('falhou');
+
+		expect(redactSensitive({ err: error, count: 2, list: [1, 'a'] })).toEqual({
+			err: error,
+			count: 2,
+			list: [1, 'a'],
+		});
 	});
 
 	it('usa saída legível só em desenvolvimento', () => {
