@@ -1,4 +1,5 @@
 import { IsEnum, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsOmittable } from '@/common/validation.js';
 import { GITHUB_LOGIN } from '@/queries/dto/pull-requests-query.dto.js';
 import { UserRole } from '@/users/enums/user-role.enum.js';
 import { UserStatus } from '@/users/enums/user-status.enum.js';
@@ -23,16 +24,16 @@ export class CreateUserDto {
 }
 
 export class UpdateUserDto {
-	@IsOptional()
+	@IsOmittable()
 	@IsString()
 	@Length(1, 120)
 	name?: string;
 
-	@IsOptional()
+	@IsOmittable()
 	@IsEnum(UserRole)
 	role?: UserRole;
 
-	@IsOptional()
+	@IsOmittable()
 	@IsEnum(UserStatus)
 	status?: UserStatus;
 

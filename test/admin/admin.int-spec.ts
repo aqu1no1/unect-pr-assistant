@@ -123,3 +123,19 @@ it('valida entrada e responde 404 para o que não existe', async () => {
 		.send({ githubRepositoryId: '9003', installationId: '1', fullName: '../etc' })
 		.expect(400);
 });
+
+it('recusa null em campo obrigatório com 400', async () => {
+	const user = await call('post', '/users').send({ name: 'Cora', role: UserRole.MEMBER }).expect(201);
+	const project = await call('post', '/projects').send({ name: 'Projeto Null' }).expect(201);
+	const repository = await call('post', `/projects/${project.body.id}/repositories`)
+		.send({ githubRepositoryId: '9010', installationId: '1', fullName: 'acme/null' })
+		.expect(201);
+
+	await call('patch', `/users/${user.body.id}`).send({ role: null }).expect(400);
+	await call('patch', `/users/${user.body.id}`).send({ name: null }).expect(400);
+	await call('post', '/projects').send({ name: 'Outro', requiredApprovals: null }).expect(400);
+	await call('patch', `/projects/${project.body.id}`).send({ exposePrTitle: null }).expect(400);
+	await call('patch', `/repositories/${repository.body.id}`).send({ requiredChecks: null }).expect(400);
+	await call('patch', `/users/${user.body.id}`).send({ githubLogin: null }).expect(200);
+	await call('patch', `/projects/${project.body.id}`).send({ mergeOwnerUserId: null }).expect(200);
+});
