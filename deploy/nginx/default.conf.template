@@ -14,7 +14,7 @@ server {
     }
 
     location / {
-        return 301 https://$host$request_uri;
+        return 301 https://$host:${HTTPS_PORT}$request_uri;
     }
 }
 
@@ -34,7 +34,7 @@ server {
     client_body_timeout 10s;
     client_header_timeout 10s;
 
-    location = /metrics {
+    location ~* ^/+metrics(/|$) {
         return 404;
     }
 

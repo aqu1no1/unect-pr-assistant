@@ -68,10 +68,11 @@ services:
     image: nginx:1.29-alpine
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
     environment:
       SERVER_NAME: ${SERVER_NAME:?defina SERVER_NAME no .env, por exemplo pr.example.com}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
     volumes:
       - ./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${TLS_DIR:?defina TLS_DIR com fullchain.pem e privkey.pem}:/etc/nginx/tls:ro
