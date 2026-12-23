@@ -88,6 +88,7 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 
 ### Fixed
 
+- A administração responde `400`, e não `500`, quando recebe `null` num campo obrigatório. `githubUserId`, `githubLogin` e `mergeOwnerUserId` continuam aceitando `null` para limpar o valor. (#49)
 - Depois de uma noite ou fim de semana saíam dois lembretes seguidos da mesma pendência. Agora o próximo lembrete conta `NOTIFICATION_REMINDER_HOURS` desde o último lembrete planejado. (#47)
 - Depois de um `304` do GitHub, os check runs voltavam vazios: o cache de ETag guardava o corpo que a paginação altera. Isso escondia a pendência de merge enquanto os checks não mudavam. (#45)
 
