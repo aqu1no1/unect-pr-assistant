@@ -313,6 +313,44 @@ describe('Filas com Redis e PostgreSQL reais', () => {
 		expect(sent).toEqual([pending.id]);
 	});
 
+	it('reidrata o trabalho pendente cujo job esgotou as tentativas', async () => {
+		const event = await saveWebhookEvent();
+		const notification = await saveNotification();
+		const failing = recordingHandler(() => Promise.reject(new Error('banco fora do ar')));
+		const failingSender: NotificationSender = {
+			plan: () => Promise.resolve(),
+			send: () => Promise.reject(new Error('banco fora do ar')),
+		};
+		const first = await startApp({
+			githubEvents: { useValue: failing },
+			notifications: { useValue: failingSender },
+		});
+		await waitFor(
+			async () =>
+				(await queueOf(first, Queue.GITHUB_EVENTS).getFailedCount()) === 1 &&
+				(await queueOf(first, Queue.NOTIFICATIONS).getFailedCount()) === 1,
+		);
+		await stopApp(first);
+
+		const handler = recordingHandler(async (call) => {
+			await markProcessed(call.id);
+		});
+		const sent: string[] = [];
+		const sender: NotificationSender = {
+			plan: () => Promise.resolve(),
+			send: async (id) => {
+				sent.push(id);
+				await dataSource.getRepository(Notification).update({ id }, { status: NotificationStatus.SENT });
+			},
+		};
+		await startApp({ githubEvents: { useValue: handler }, notifications: { useValue: sender } });
+		await waitFor(() => handler.calls.length === 1 && sent.length === 1);
+
+		expect(handler.calls.map((call) => call.id)).toEqual([event.id]);
+		expect(handler.calls[0].context.isLastAttempt).toBe(false);
+		expect(sent).toEqual([notification.id]);
+	});
+
 	it('não perde trabalho quando a aplicação cai no meio do processamento e o Redis perde as filas', async () => {
 		const events = [await saveWebhookEvent(), await saveWebhookEvent(), await saveWebhookEvent()];
 		const stuck = recordingHandler(() => new Promise<void>(() => undefined));
