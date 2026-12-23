@@ -2,6 +2,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import type { Queue as BullQueue } from 'bullmq';
 import { Queue } from '@/queues/queue.enum.js';
+import { requeue } from '@/queues/requeue.js';
 import {
 	NotificationJob,
 	type NotificationJobData,
@@ -23,6 +24,15 @@ export class NotificationsProducer {
 			NotificationJob.SEND,
 			{ notificationId, correlationId: notificationId } satisfies NotificationJobData,
 			{ jobId: notificationJobId(notificationId), delay: delayMs },
+		);
+	}
+
+	async requeue(notificationId: string): Promise<void> {
+		await requeue(
+			this.queue,
+			NotificationJob.SEND,
+			{ notificationId, correlationId: notificationId } satisfies NotificationJobData,
+			{ jobId: notificationJobId(notificationId) },
 		);
 	}
 

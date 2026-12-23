@@ -55,7 +55,7 @@ export class QueueRehydrator implements OnApplicationBootstrap {
 					order: { id: 'ASC' },
 					take: REHYDRATION_BATCH_SIZE,
 				}),
-			(event) => this.githubEvents.enqueue({ webhookEventId: event.id, deliveryId: event.deliveryId }),
+			(event) => this.githubEvents.requeue({ webhookEventId: event.id, deliveryId: event.deliveryId }),
 		);
 		const notifications = await forEachBatch(
 			(afterId) =>
@@ -65,7 +65,7 @@ export class QueueRehydrator implements OnApplicationBootstrap {
 					order: { id: 'ASC' },
 					take: REHYDRATION_BATCH_SIZE,
 				}),
-			(notification) => this.notificationsProducer.enqueue(notification.id),
+			(notification) => this.notificationsProducer.requeue(notification.id),
 		);
 		this.logger.log({ webhookEvents, notifications }, 'Filas reidratadas a partir do banco');
 	}

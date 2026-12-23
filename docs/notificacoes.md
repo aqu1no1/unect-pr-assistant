@@ -46,7 +46,7 @@ Horas úteis usam `BUSINESS_DAYS`, `BUSINESS_HOURS_START` e `BUSINESS_HOURS_END`
 | Outro `4xx` | `FAILED` | não |
 | Timeout ou conexão cortada depois do envio | `UNKNOWN` | **não**: pode já ter sido entregue |
 
-A fila envia no máximo um aviso por segundo (T4). Se o Redis perder o job, a reidratação reenfileira os avisos `PENDING`: a tabela, e não a fila, é a garantia.
+A fila envia no máximo um aviso por segundo (T4). Se o Redis perder o job, ou se o job tiver esgotado as tentativas, a reidratação do boot reenfileira os avisos `PENDING`: a tabela, e não a fila, é a garantia.
 
 ## Contrato com o n8n
 
