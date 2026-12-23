@@ -126,7 +126,7 @@ export class NotificationPlanner {
 			.getRepository(Notification)
 			.createQueryBuilder('notification')
 			.select('notification.pending_action_id', 'pendingActionId')
-			.addSelect('COUNT(*)', 'count')
+			.addSelect("MAX(CAST(split_part(notification.dedup_key, ':reminder-', 2) AS integer))", 'count')
 			.addSelect('MAX(notification.created_at)', 'lastAt')
 			.where('notification.pending_action_id IN (:...pendingActionIds)', { pendingActionIds })
 			.andWhere('notification.kind = :kind', { kind: NotificationKind.REMINDER })
