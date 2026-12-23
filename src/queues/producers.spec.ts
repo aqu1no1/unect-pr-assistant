@@ -6,6 +6,8 @@ import { PrSyncJob } from '@/pull-requests/enums/pr-sync-job.enum.js';
 import { PrSyncProducer } from '@/pull-requests/pr-sync.producer.js';
 import { GithubEventJob } from '@/webhooks/enums/github-event-job.enum.js';
 import { GithubEventsProducer } from '@/webhooks/github-events.producer.js';
+import { RETENTION_PATTERN, RETENTION_SCHEDULER_ID, RetentionProducer } from '@/retention/retention.producer.js';
+import { RetentionJob } from '@/retention/retention-job.enum.js';
 import { Queue } from './queue.enum.js';
 
 async function setup() {
@@ -13,12 +15,17 @@ async function setup() {
 		[Queue.GITHUB_EVENTS]: { add: vi.fn<() => Promise<void>>().mockResolvedValue(undefined) },
 		[Queue.PR_SYNC]: { add: vi.fn<() => Promise<void>>().mockResolvedValue(undefined) },
 		[Queue.NOTIFICATIONS]: { add: vi.fn<() => Promise<void>>().mockResolvedValue(undefined) },
+		[Queue.MAINTENANCE]: {
+			add: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+			upsertJobScheduler: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+		},
 	};
 	const moduleRef = await Test.createTestingModule({
 		providers: [
 			GithubEventsProducer,
 			PrSyncProducer,
 			NotificationsProducer,
+			RetentionProducer,
 			...Object.values(Queue).map((name) => ({ provide: getQueueToken(name), useValue: queues[name] })),
 		],
 	}).compile();
@@ -71,6 +78,22 @@ describe('Producers', () => {
 			PrSyncJob.RECONCILE_REPOSITORY,
 			{ repositoryId: 'repo-1', correlationId: 'cadastro' },
 			{ jobId: 'pr-sync-repo-1', removeOnComplete: true, removeOnFail: true },
+		);
+	});
+
+	it('agenda a retenção uma vez por dia, no fuso configurado', async () => {
+		const { queues, moduleRef } = await setup();
+
+		await moduleRef.get(RetentionProducer).scheduleDaily('America/Sao_Paulo');
+
+		expect(queues[Queue.MAINTENANCE].upsertJobScheduler).toHaveBeenCalledWith(
+			RETENTION_SCHEDULER_ID,
+			{ pattern: RETENTION_PATTERN, tz: 'America/Sao_Paulo' },
+			{
+				name: RetentionJob.PURGE,
+				data: { correlationId: RETENTION_SCHEDULER_ID },
+				opts: { removeOnComplete: true, removeOnFail: true },
+			},
 		);
 	});
 });

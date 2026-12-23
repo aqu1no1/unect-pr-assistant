@@ -228,6 +228,34 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	@Type(() => Number)
 	@IsInt()
 	@Min(1)
+	@Max(3650)
+	RETENTION_WEBHOOK_EVENTS_DAYS: number = 30;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(3650)
+	RETENTION_NOTIFICATIONS_DAYS: number = 90;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
+	@Max(3650)
+	RETENTION_CLOSED_PRS_DAYS: number = 180;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(30)
+	@Max(3650)
+	RETENTION_AUDIT_LOGS_DAYS: number = 365;
+
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(1)
 	@Max(720)
 	SLA_REVIEW_HOURS: number = 24;
 

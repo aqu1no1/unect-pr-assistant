@@ -14,6 +14,10 @@ import { NotificationDeliveryService } from './notifications/notification-delive
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { NotificationsWorkerModule } from './notifications/notifications-worker.module.js';
 import { QueriesModule } from './queries/queries.module.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
+import { RetentionWorkerModule } from './retention/retention-worker.module.js';
+import { RetentionModule } from './retention/retention.module.js';
+import { RetentionService } from './retention/retention.service.js';
 import { PrSyncWorkerModule } from './pull-requests/pr-sync-worker.module.js';
 import { PullRequestReconciliationService } from './pull-requests/pull-request-reconciliation.service.js';
 import { PullRequestsModule } from './pull-requests/pull-requests.module.js';
@@ -31,6 +35,7 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
 		AuthModule,
 		GithubModule,
 		QueuesModule.forRoot(),
+		RateLimitModule,
 		PullRequestsModule,
 		PrSyncWorkerModule.register({
 			imports: [PullRequestsModule],
@@ -45,6 +50,11 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
 		NotificationsWorkerModule.register({
 			imports: [NotificationsModule],
 			handler: { useExisting: NotificationDeliveryService },
+		}),
+		RetentionModule,
+		RetentionWorkerModule.register({
+			imports: [RetentionModule],
+			handler: { useExisting: RetentionService },
 		}),
 		AccountLinksModule,
 		QueriesModule,

@@ -105,7 +105,7 @@ Registro único das decisões que o MVP precisa. Cada decisão tem um **default 
 | D2 | `notifications` | 90 dias | `ENV RETENTION_NOTIFICATIONS_DAYS=90` | proposta | Diretor |
 | D3 | PRs fechados, reviews e pendências encerradas | 180 dias após o fechamento | `ENV RETENTION_CLOSED_PRS_DAYS=180` | proposta | Diretor |
 | D4 | `audit_logs` | 1 ano | `ENV RETENTION_AUDIT_LOGS_DAYS=365` | proposta | Diretor |
-| D5 | Tokens de vinculação Telegram | Removidos após uso ou expiração (10 minutos) | `ENV TELEGRAM_LINK_TOKEN_TTL_MINUTES=10` | proposta | Diretor |
+| D5 | Tokens de vinculação Telegram | Removidos após uso ou expiração (10 minutos), na rotina diária de retenção | `ENV TELEGRAM_LINK_TOKEN_TTL_MINUTES=10` | proposta | Diretor |
 | D6 | Conteúdo nunca persistido | Payload completo de webhook, diff, código, comentários, logs de CI, tokens OAuth | Fixo (regra de segurança) | aprovada | — |
 
 ## Pendências antes de produção
