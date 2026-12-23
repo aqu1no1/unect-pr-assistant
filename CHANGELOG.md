@@ -90,5 +90,6 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 
 ### Security
 
+- O Nginx bloqueia `/metrics` em qualquer grafia (maiúsculas, barra final ou barras repetidas), não só no caminho exato. (#42)
 - Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
 - O log HTTP deixa de registrar a query das URLs, que no callback do OAuth traz `code` e `state`. (#12)
