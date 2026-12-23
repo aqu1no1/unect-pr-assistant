@@ -8,6 +8,8 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 
 - Aplicação NestJS 12 com TypeScript estrito, ESM e PNPM. (#3)
