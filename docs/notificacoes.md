@@ -13,7 +13,7 @@ O sistema avisa no Telegram, via n8n, quem precisa agir numa pendência. O n8n j
 - A pendência já é por ciclo (#9). Um ciclo novo é outra pendência, com outros avisos.
 - A `dedup_key` é única: o mesmo aviso gravado duas vezes vira `ON CONFLICT DO NOTHING`.
 - Sem aviso individual: review pedida a um time (R2) e responsável sem cadastro (R4). O escalonamento vale para elas.
-- Os lembretes e escalonamentos são planejados por um job agendado a cada 15 minutos, só dentro do horário comercial. O `n` do lembrete sai do tempo desde o vencimento, então nunca há dois no mesmo intervalo.
+- Os lembretes e escalonamentos são planejados por um job agendado a cada 15 minutos, só dentro do horário comercial. O primeiro lembrete sai no vencimento; os seguintes, só quando já passaram `NOTIFICATION_REMINDER_HOURS` desde o último lembrete planejado. Assim, um lembrete que caiu na noite ou no fim de semana não é seguido de outro logo depois.
 
 | Prazo | Variável | Padrão |
 |---|---|---|
