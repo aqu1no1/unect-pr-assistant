@@ -38,6 +38,7 @@ O mesmo arquivo serve ao Compose e à aplicação. Além das variáveis do [READ
 | `SERVER_NAME` | Domínio público, o mesmo de `APP_PUBLIC_URL` |
 | `TLS_DIR` | Pasta com `fullchain.pem` e `privkey.pem` |
 | `ACME_WEBROOT` | Pasta do desafio do Let's Encrypt (opcional) |
+| `HTTP_PORT`, `HTTPS_PORT` | Portas do host para o Nginx (padrão `80` e `443`) |
 | `REDIS_PASSWORD` | Obrigatória aqui |
 
 Variáveis exportadas no shell têm prioridade sobre o `.env` na interpolação do Compose: rode o deploy num shell sem `POSTGRES_*` ou `REDIS_*` exportados.

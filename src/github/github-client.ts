@@ -103,7 +103,7 @@ export function createGithubClient(credentials: GithubAppCredentials, deps: Gith
 						status: response.status,
 						url: response.url,
 						headers: response.headers,
-						data: response.data,
+						data: structuredClone(response.data),
 					});
 				}
 				return response;
@@ -115,7 +115,12 @@ export function createGithubClient(credentials: GithubAppCredentials, deps: Gith
 				deps.onResponseHeaders(failure.headers);
 
 				if (failure.status === 304 && cached !== undefined) {
-					return { status: cached.status, url: cached.url, headers: cached.headers, data: cached.data };
+					return {
+						status: cached.status,
+						url: cached.url,
+						headers: cached.headers,
+						data: structuredClone(cached.data),
+					};
 				}
 
 				const decision = decideRetry({ ...failure, attempt, now: deps.now(), random: deps.random });
