@@ -70,6 +70,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Headers de segurança com Helmet (CSP `default-src 'none'`, HSTS, `no-referrer`). (#14)
 - Teste que varre as rotas registradas: toda rota declara papéis, e as públicas ficam numa lista explícita. (#14)
 - Threat model, retenção e rotação de segredos em `docs/seguranca.md`. (#14)
+- Testes de aceitação de ponta a ponta: review pedida com aviso e lembrete únicos, changes requested e novo ciclo, conflito e `mergeable` desconhecido, PR mergeado, vínculo encerrado, webhook forjado ou repetido e visibilidade por papel. (#16)
+- `docker-compose.prod.yml` com app, migrations controladas, PostgreSQL, Redis com senha e Nginx com HTTPS. (#16)
+- Smoke da stack de produção no CI, com backup e restore testados num ambiente limpo. (#16)
+- Guias de deploy, backup e restore (`docs/deploy.md`), release e rollback (`docs/release.md`) e piloto (`docs/piloto.md`). (#16)
 
 ### Changed
 

@@ -223,6 +223,56 @@ jobs:
           run_in_image node node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
           run_in_image node node_modules/typeorm/cli.js migration:show -d dist/database/data-source.js
 
+      - name: Smoke test the production stack, backup and restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset POSTGRES_HOST POSTGRES_PORT POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB
+          work="$RUNNER_TEMP/smoke"
+          mkdir -p "$work/tls"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+            -keyout "$work/tls/privkey.pem" -out "$work/tls/fullchain.pem" 2>/dev/null
+          chmod 644 "$work/tls/privkey.pem"
+          private_key="$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | awk 'BEGIN { ORS = "\\n" } 1')"
+          cat > "$work/.env" <<ENV
+          APP_IMAGE=unect-pr-assistant:ci
+          APP_ENV_FILE=$work/.env
+          SERVER_NAME=localhost
+          TLS_DIR=$work/tls
+          LOG_LEVEL=warn
+          APP_PUBLIC_URL=https://localhost
+          GITHUB_APP_ID=1
+          GITHUB_APP_INSTALLATION_ID=1
+          GITHUB_APP_PRIVATE_KEY="$private_key"
+          GITHUB_APP_CLIENT_ID=ci-client
+          GITHUB_APP_CLIENT_SECRET=ci-client-secret
+          GITHUB_WEBHOOK_SECRET=ci-only-webhook-secret
+          BOT_BACKEND_SERVICE_TOKEN=$(openssl rand -hex 32)
+          NOTIFICATIONS_PROVIDER=mock
+          POSTGRES_USER=unect
+          POSTGRES_PASSWORD=$(openssl rand -hex 16)
+          POSTGRES_DB=unect_pr_assistant
+          REDIS_PASSWORD=$(openssl rand -hex 16)
+          ENV
+          sed -i 's/^ *//' "$work/.env"
+          stack() { docker compose -p "$1" -f docker-compose.prod.yml --env-file "$work/.env" "${@:2}"; }
+          psql_in() { stack "$1" exec -T postgres sh -c "psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -tAc \"$2\""; }
+          trap 'stack smoke logs --no-color | tail -50; stack smoke down -v; stack restore down -v' EXIT
+
+          stack smoke up -d --wait
+          curl -fsk https://localhost/health/ready | grep -q '"status":"ok"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/health/live)" = 301
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/metrics)" = 404
+          curl -sk -D - -o /dev/null https://localhost/health/live | grep -qi "^content-security-policy: default-src 'none'"
+
+          psql_in smoke "INSERT INTO projects (id, name) VALUES (gen_random_uuid(), 'Projeto do backup')"
+          stack smoke exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner' > "$work/backup.dump"
+
+          stack restore up -d --wait postgres
+          stack restore exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < "$work/backup.dump"
+          test "$(psql_in restore "SELECT name FROM projects")" = "Projeto do backup"
+          stack restore run --rm migrate | grep -q "No migrations are pending"
+
       - name: Scan image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
