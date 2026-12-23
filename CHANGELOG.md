@@ -65,6 +65,10 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - Consultas `GET /api/projects`, `/api/projects/:projectId/pull-requests` (filtros por estado, autor e pendência), `/api/pull-requests/:id`, `/api/me/pending-actions` e a visão de gestão `/api/management/overdue-pending-actions`, com paginação de teto 100 e ordenação por lista branca. (#13)
 - Administração em `/api/admin` para gerente e diretor: usuários, projetos, repositórios e vínculos, com auditoria de toda escrita e sincronização inicial do repositório cadastrado. (#13)
 - Guia `docs/guias/consultas-e-paginacao.md`. (#13)
+- Testes de aceitação de ponta a ponta: review pedida com aviso e lembrete únicos, changes requested e novo ciclo, conflito e `mergeable` desconhecido, PR mergeado, vínculo encerrado, webhook forjado ou repetido e visibilidade por papel. (#16)
+- `docker-compose.prod.yml` com app, migrations controladas, PostgreSQL, Redis com senha e Nginx com HTTPS. (#16)
+- Smoke da stack de produção no CI, com backup e restore testados num ambiente limpo. (#16)
+- Guias de deploy, backup e restore (`docs/deploy.md`), release e rollback (`docs/release.md`) e piloto (`docs/piloto.md`). (#16)
 
 ### Changed
 

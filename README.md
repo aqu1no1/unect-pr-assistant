@@ -182,6 +182,8 @@ O release é manual e sai sempre da `main`:
 2. Depois do merge: **Actions → Manual Release → Run workflow** na `main`, com a versão `vX.Y.Z`.
 3. O workflow valida versão, changelog e tag, roda o CI, publica `ghcr.io/aqu1no1/unect-pr-assistant:X.Y.Z` e cria o GitHub Release com as notas do changelog.
 
+Checklists de release, deploy e rollback em [`docs/release.md`](docs/release.md); servidor, backup e restore em [`docs/deploy.md`](docs/deploy.md).
+
 ## Documentação
 
 - [Especificação do MVP](docs/especificacao-mvp.md)
@@ -195,3 +197,6 @@ O release é manual e sai sempre da `main`:
 - [Guia: consultas, paginação e administração](docs/guias/consultas-e-paginacao.md)
 - [Notificações](docs/notificacoes.md)
 - [Operação: health, métricas e runbook](docs/operacao.md)
+- [Deploy: Compose de produção, backup e restore](docs/deploy.md)
+- [Release e rollback](docs/release.md)
+- [Piloto](docs/piloto.md)
