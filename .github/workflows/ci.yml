@@ -238,6 +238,8 @@ jobs:
           APP_IMAGE=unect-pr-assistant:ci
           APP_ENV_FILE=$work/.env
           SERVER_NAME=localhost
+          HTTP_PORT=8080
+          HTTPS_PORT=8443
           TLS_DIR=$work/tls
           LOG_LEVEL=warn
           APP_PUBLIC_URL=https://localhost
@@ -260,13 +262,13 @@ jobs:
           trap 'stack smoke logs --no-color | tail -50; stack smoke down -v; stack restore down -v' EXIT
 
           stack smoke up -d --wait
-          curl -fsk https://localhost/health/ready | grep -q '"status":"ok"'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/health/live)" = 301
-          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/metrics)" = 404
+          curl -fsk https://localhost:8443/health/ready | grep -q '"status":"ok"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health/live)" = 301
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:8443/metrics)" = 404
           for path in /Metrics /metrics/ //metrics /METRICS/x; do
-            test "$(curl -sk --path-as-is -o /dev/null -w '%{http_code}' "https://localhost$path")" = 404
+            test "$(curl -sk --path-as-is -o /dev/null -w '%{http_code}' "https://localhost:8443$path")" = 404
           done
-          curl -sk -D - -o /dev/null https://localhost/health/live | grep -qi "^content-security-policy: default-src 'none'"
+          curl -sk -D - -o /dev/null https://localhost:8443/health/live | grep -qi "^content-security-policy: default-src 'none'"
 
           psql_in smoke "INSERT INTO projects (id, name) VALUES (gen_random_uuid(), 'Projeto do backup')"
           stack smoke exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner' > "$work/backup.dump"
