@@ -374,10 +374,31 @@ describe('Lembretes e escalonamento', () => {
 		await planner.planReminders(new Date('2026-12-18T16:00:00-03:00'));
 		await planner.planReminders(new Date('2026-12-18T17:30:00-03:00'));
 		await planner.planReminders(new Date('2026-12-21T10:30:00-03:00'));
+		await planner.planReminders(new Date('2026-12-21T11:30:00-03:00'));
 
 		expect((await notifications()).map(({ kind, dedupKey }) => ({ kind, dedupKey }))).toEqual([
 			{ kind: NotificationKind.REMINDER, dedupKey: `${action.id}:reminder-1` },
-			{ kind: NotificationKind.REMINDER, dedupKey: `${action.id}:reminder-3` },
+			{ kind: NotificationKind.REMINDER, dedupKey: `${action.id}:reminder-2` },
+		]);
+	});
+
+	it('não manda dois lembretes seguidos depois do fim de semana', async () => {
+		const { action } = await scenario({ pendingSince: new Date('2026-12-16T09:00:00-03:00') });
+
+		for (const at of [
+			'2026-12-18T15:00:00-03:00',
+			'2026-12-21T09:00:00-03:00',
+			'2026-12-21T10:00:00-03:00',
+			'2026-12-21T17:45:00-03:00',
+			'2026-12-22T09:00:00-03:00',
+		]) {
+			await planner.planReminders(new Date(at));
+		}
+
+		expect((await notifications()).map(({ dedupKey }) => dedupKey)).toEqual([
+			`${action.id}:reminder-1`,
+			`${action.id}:reminder-2`,
+			`${action.id}:reminder-3`,
 		]);
 	});
 
