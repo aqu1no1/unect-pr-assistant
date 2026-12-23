@@ -8,7 +8,7 @@ import { PendingActionCreatedListener } from './listeners/pending-action-created
 import { NotificationDeliveryService } from './notification-delivery.service.js';
 import { NotificationPlanner } from './notification-planner.service.js';
 import { NOTIFICATION_PROVIDER, type NotificationProvider } from './notification-provider.port.js';
-import { NOTIFICATION_SETTINGS, notificationSettings } from './notification-settings.js';
+import { notificationSettingsProvider } from './notification-settings.js';
 import { NotificationsScheduler } from './notifications.scheduler.js';
 import { MockNotificationProvider } from './providers/mock-notification.provider.js';
 import { N8nNotificationProvider } from './providers/n8n-notification.provider.js';
@@ -18,7 +18,7 @@ type Config = ConfigService<EnvironmentVariables, true>;
 @Module({
 	imports: [TypeOrmModule.forFeature([Notification]), AuthModule],
 	providers: [
-		{ provide: NOTIFICATION_SETTINGS, inject: [ConfigService], useFactory: notificationSettings },
+		notificationSettingsProvider,
 		MockNotificationProvider,
 		{
 			provide: NOTIFICATION_PROVIDER,

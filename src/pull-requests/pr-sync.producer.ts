@@ -2,6 +2,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import type { Queue as BullQueue } from 'bullmq';
 import { Queue } from '@/queues/queue.enum.js';
+import { DISCARD_WHEN_DONE } from '@/queues/job-options.js';
 import {
 	PrSyncJob,
 	type ReconcileAllJobData,
@@ -12,8 +13,6 @@ import {
 export const RECONCILE_SCHEDULER_ID = 'reconcile-repositories';
 
 export const MERGEABLE_CHECK_DELAY_MS = 15_000;
-
-const DISCARD_WHEN_DONE = { removeOnComplete: true, removeOnFail: true };
 
 export function reconcileRepositoryJobId(repositoryId: string): string {
 	return `pr-sync-${repositoryId}`;

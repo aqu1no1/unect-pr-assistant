@@ -16,6 +16,10 @@ function codeOf(error: unknown): unknown {
 		: undefined;
 }
 
+export function isUniqueViolation(error: unknown): boolean {
+	return codeOf(error) === UNIQUE_VIOLATION;
+}
+
 export async function translateConstraintErrors<T>(action: () => Promise<T>): Promise<T> {
 	try {
 		return await action();

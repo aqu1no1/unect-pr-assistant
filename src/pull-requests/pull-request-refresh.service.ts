@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository as TypeOrmRepository } from 'typeorm';
 import { v7 as uuidv7 } from 'uuid';
+import { returnedIds } from '@/common/returned-ids.js';
 import { GITHUB_READ_PORT, type GithubPullRequest, type GithubReadPort } from '@/github/github-read.port.js';
 import { toRepositoryRef } from '@/github/repository-ref.js';
 import { PendingActionsService } from '@/pending-actions/pending-actions.service.js';
@@ -12,10 +13,6 @@ import { PrSyncProducer } from './pr-sync.producer.js';
 import { PullRequestFactsService, stateOf } from './pull-request-facts.service.js';
 
 export const MAX_MERGEABLE_CHECKS = 3;
-
-interface SavedId {
-	id: string;
-}
 
 @Injectable()
 export class PullRequestRefreshService {
@@ -80,9 +77,9 @@ export class PullRequestRefreshService {
 			})
 			.returning(['id'])
 			.execute();
-		const updatedRows: SavedId[] = updated.raw;
-		if (updatedRows.length > 0) {
-			return updatedRows[0].id;
+		const [updatedId] = returnedIds(updated);
+		if (updatedId !== undefined) {
+			return updatedId;
 		}
 		const inserted = await this.pullRequests
 			.createQueryBuilder()
@@ -91,7 +88,7 @@ export class PullRequestRefreshService {
 			.orIgnore()
 			.returning(['id'])
 			.execute();
-		const insertedRows: SavedId[] = inserted.raw;
-		return insertedRows.length > 0 ? insertedRows[0].id : null;
+		const [insertedId] = returnedIds(inserted);
+		return insertedId ?? null;
 	}
 }

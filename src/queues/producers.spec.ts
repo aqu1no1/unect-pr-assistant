@@ -7,7 +7,7 @@ import { PrSyncProducer } from '@/pull-requests/pr-sync.producer.js';
 import { GithubEventJob } from '@/webhooks/enums/github-event-job.enum.js';
 import { GithubEventsProducer } from '@/webhooks/github-events.producer.js';
 import { RETENTION_PATTERN, RETENTION_SCHEDULER_ID, RetentionProducer } from '@/retention/retention.producer.js';
-import { RetentionJob } from '@/retention/retention-job.enum.js';
+import { RetentionJob } from '@/retention/enums/retention-job.enum.js';
 import { Queue } from './queue.enum.js';
 
 async function setup() {

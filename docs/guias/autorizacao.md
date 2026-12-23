@@ -49,9 +49,8 @@ show(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: str
 
 | Pergunta | Método |
 |---|---|
-| Posso ver o projeto X? | `canAccessProject(user, projectId)` |
-| Posso ver este repositório, PR ou pendência? | `canAccess(user, resource, id)` / `assertCanAccess(...)` |
-| Quais projetos posso ver? | `visibleProjects(user)` (query builder para paginar e contar) e `visibleProjectIds(user)` |
+| Posso ver este projeto, repositório, PR ou pendência? | `canAccess(user, resource, id)` / `assertCanAccess(...)` |
+| Quais projetos posso ver? | `visibleProjects(user)` (query builder para paginar e contar) |
 | Esta pessoa pode receber aviso da pendência Y? | `canReceivePendingActionNotice(userId, pendingActionId)` |
 | Este aviso ainda pode ser enviado? | `canDeliverNotification(notificationId)` |
 

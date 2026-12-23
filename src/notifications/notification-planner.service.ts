@@ -4,6 +4,8 @@ import { In, IsNull, MoreThan, Not, type DataSource } from 'typeorm';
 import { v7 as uuidv7 } from 'uuid';
 import { AccessPolicy } from '@/auth/access-policy.service.js';
 import { GLOBAL_ROLES } from '@/auth/global-roles.js';
+import { forEachBatch } from '@/common/batches.js';
+import { returnedIds } from '@/common/returned-ids.js';
 import { PendingAction } from '@/pending-actions/entities/pending-action.entity.js';
 import { PendingActionStatus } from '@/pending-actions/enums/pending-action-status.enum.js';
 import { ResponsibleKind } from '@/pending-actions/enums/responsible-kind.enum.js';
@@ -25,8 +27,6 @@ import { NotificationsProducer } from './notifications.producer.js';
 
 export const PLANNING_BATCH_SIZE = 500;
 
-const NO_ID = '00000000-0000-0000-0000-000000000000';
-
 type PlannedAction = Pick<PendingAction, 'id' | 'type' | 'pendingSince' | 'responsibleKind' | 'responsibleUserId'>;
 
 interface Planned {
@@ -34,10 +34,6 @@ interface Planned {
 	recipientUserId: string;
 	kind: NotificationKind;
 	dedupKey: string;
-}
-
-interface InsertedId {
-	id: string;
 }
 
 interface ReminderHistoryRow {
@@ -93,26 +89,25 @@ export class NotificationPlanner {
 		}
 		const managers = await this.managers();
 		let planned = 0;
-		let afterId = NO_ID;
-		for (;;) {
-			const actions = await this.dataSource.getRepository(PendingAction).find({
-				where: { status: PendingActionStatus.OPEN, id: MoreThan(afterId) },
-				select: PLANNED_COLUMNS,
-				order: { id: 'ASC' },
-				take: PLANNING_BATCH_SIZE,
-			});
-			const histories = await this.reminderHistories(actions.map((action) => action.id));
-			for (const action of actions) {
-				planned += await this.save(
-					await this.dueFor(action, managers, now, histories.get(action.id) ?? NO_REMINDERS),
-					now,
-				);
-			}
-			if (actions.length < PLANNING_BATCH_SIZE) {
-				break;
-			}
-			afterId = actions[actions.length - 1].id;
-		}
+		await forEachBatch(
+			PLANNING_BATCH_SIZE,
+			(afterId) =>
+				this.dataSource.getRepository(PendingAction).find({
+					where: { status: PendingActionStatus.OPEN, id: MoreThan(afterId) },
+					select: PLANNED_COLUMNS,
+					order: { id: 'ASC' },
+					take: PLANNING_BATCH_SIZE,
+				}),
+			async (actions) => {
+				const histories = await this.reminderHistories(actions.map((action) => action.id));
+				for (const action of actions) {
+					planned += await this.save(
+						await this.dueFor(action, managers, now, histories.get(action.id) ?? NO_REMINDERS),
+						now,
+					);
+				}
+			},
+		);
 		this.logger.log({ planned }, 'Lembretes e escalonamentos planejados');
 		return planned;
 	}
@@ -200,9 +195,9 @@ export class NotificationPlanner {
 			.orIgnore()
 			.returning(['id'])
 			.execute();
-		const inserted: InsertedId[] = result.raw;
+		const inserted = returnedIds(result);
 		const delayMs = nextBusinessTime(now, this.settings.calendar).getTime() - now.getTime();
-		for (const { id } of inserted) {
+		for (const id of inserted) {
 			await this.producer.enqueue(id, delayMs);
 		}
 		return inserted.length;

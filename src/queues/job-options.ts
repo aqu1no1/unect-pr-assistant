@@ -2,6 +2,8 @@ import type { DefaultJobOptions } from 'bullmq';
 
 export const RETRY_JITTER = 0.5;
 
+export const DISCARD_WHEN_DONE = { removeOnComplete: true, removeOnFail: true };
+
 export const COMPLETED_JOB_RETENTION_SECONDS = 24 * 60 * 60;
 
 export interface RetryPolicy {

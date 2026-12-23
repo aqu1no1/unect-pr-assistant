@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository as TypeOrmRepository } from 'typeorm';
 import { v7 as uuidv7 } from 'uuid';
+import { returnedIds } from '@/common/returned-ids.js';
 import type { EnvironmentVariables } from '@/config/env.validation.js';
 import { Repository } from '@/repositories/entities/repository.entity.js';
 import { WebhookEvent } from './entities/webhook-event.entity.js';
@@ -82,8 +83,8 @@ export class GithubWebhookService {
 			.orIgnore()
 			.returning(['id'])
 			.execute();
-		const rows: { id: string }[] = inserted.raw;
-		return rows.length > 0 ? rows[0].id : null;
+		const [id] = returnedIds(inserted);
+		return id ?? null;
 	}
 
 	private async enqueue(event: GithubEventToEnqueue): Promise<void> {

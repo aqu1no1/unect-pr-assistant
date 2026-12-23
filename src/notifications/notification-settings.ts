@@ -1,4 +1,5 @@
-import type { ConfigService } from '@nestjs/config';
+import type { FactoryProvider } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '@/config/env.validation.js';
 import { businessCalendar } from './business-calendar.js';
 import { slaHoursByType, type NotificationSettings } from './notification-schedule.js';
@@ -25,3 +26,9 @@ export function notificationSettings(config: ConfigService<EnvironmentVariables,
 		escalationHours: get('ESCALATION_HOURS'),
 	};
 }
+
+export const notificationSettingsProvider: FactoryProvider<NotificationSettings> = {
+	provide: NOTIFICATION_SETTINGS,
+	inject: [ConfigService],
+	useFactory: notificationSettings,
+};

@@ -1,4 +1,5 @@
 import { IsEnum, IsIn, IsOptional, Matches } from 'class-validator';
+import { GITHUB_LOGIN } from '@/github/github-identifiers.js';
 import { SortedPaginationQueryDto } from '@/common/pagination.js';
 import { PendingActionType } from '@/pending-actions/enums/pending-action-type.enum.js';
 import { PullRequestState } from '@/pull-requests/enums/pull-request-state.enum.js';
@@ -8,8 +9,6 @@ export const PULL_REQUEST_SORTABLE = {
 	openedAt: 'pr.openedAt',
 	number: 'pr.number',
 } as const;
-
-export const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
 
 export class PullRequestsQueryDto extends SortedPaginationQueryDto {
 	@IsOptional()
