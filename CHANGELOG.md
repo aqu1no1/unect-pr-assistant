@@ -86,11 +86,16 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 - O lint bloqueia imports com `../` (`no-restricted-imports`), e o README documenta o alias `@test/`. (#31)
 - Fuso horário do processo na variável `TZ`, validada no boot, com padrão `America/Sao_Paulo`. (#32)
 
+### Fixed
+
+- Depois de um `304` do GitHub, os check runs voltavam vazios: o cache de ETag guardava o corpo que a paginação altera. Isso escondia a pendência de merge enquanto os checks não mudavam. (#45)
+
 ### Removed
 
 - Variáveis `GITHUB_API_URL`, `GITHUB_REQUEST_TIMEOUT_MS`, `POSTGRES_POOL_SIZE`, `QUEUE_JOB_ATTEMPTS`, `QUEUE_BACKOFF_DELAY_MS` e `*_CONCURRENCY`: os mesmos valores padrão viraram constantes no código. Se estiverem no `.env`, são ignoradas. (#32)
 
 ### Security
 
+- O Nginx bloqueia `/metrics` em qualquer grafia (maiúsculas, barra final ou barras repetidas), não só no caminho exato. (#42)
 - Imagem de runtime atualiza os pacotes do Alpine no build, para não herdar CVE já corrigida na base (ex.: busybox). (#25)
 - O log HTTP deixa de registrar a query das URLs, que no callback do OAuth traz `code` e `state`. (#12)
