@@ -25,6 +25,10 @@ describe('Health (e2e)', () => {
 		expect(response.body).toMatchObject({ status: 'ok' });
 	});
 
+	it('deixa as métricas desligadas sem METRICS_TOKEN', async () => {
+		await request(app.getHttpServer()).get('/metrics').expect(404);
+	});
+
 	it('mantém o health fora do prefixo da API', async () => {
 		await request(app.getHttpServer()).get('/api/health').expect(404);
 	});

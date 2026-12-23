@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '@/config/env.validation.js';
+import { githubRequestFailures } from '@/metrics/counters.js';
 import { FetchGithubOauthAdapter } from './fetch-github-oauth.adapter.js';
 import { createGithubClient, GITHUB_API_URL, GITHUB_REQUEST_TIMEOUT_MS } from './github-client.js';
 import { GITHUB_OAUTH_PORT, type GithubOauthPort } from './github-oauth.port.js';
@@ -32,6 +33,7 @@ import { OctokitGithubReadAdapter, RateLimitTracker } from './octokit-github-rea
 						now: Date.now,
 						random: Math.random,
 						onResponseHeaders: (headers) => rateLimit.update(headers),
+						onFailure: (kind) => githubRequestFailures.inc({ kind }),
 					},
 				);
 				return new OctokitGithubReadAdapter(

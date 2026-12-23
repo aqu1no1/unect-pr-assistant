@@ -24,7 +24,7 @@ export const REDACTED_PATHS = [
 
 const SAFE_REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/;
 
-const IGNORED_ROUTES = new Set(['/health']);
+const IGNORED_ROUTES = new Set(['/health', '/health/live', '/health/ready', '/metrics']);
 
 export function resolveRequestId(req: IncomingMessage, res: ServerResponse): string {
 	const incoming = req.headers[REQUEST_ID_HEADER];
@@ -45,7 +45,7 @@ export function buildPinoHttpOptions(environment: Environment, level: LogLevel):
 		redact: { paths: REDACTED_PATHS, censor: '[REDACTED]' },
 		serializers: { req: withoutQuery },
 		genReqId: resolveRequestId,
-		autoLogging: { ignore: (req) => IGNORED_ROUTES.has(req.url ?? '') },
+		autoLogging: { ignore: (req) => IGNORED_ROUTES.has((req.url ?? '').split('?', 1)[0]) },
 		transport:
 			environment === Environment.DEVELOPMENT
 				? { target: 'pino-pretty', options: { singleLine: true, translateTime: 'SYS:standard' } }

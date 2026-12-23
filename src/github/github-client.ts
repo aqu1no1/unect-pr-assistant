@@ -2,7 +2,7 @@ import { createAppAuth } from '@octokit/auth-app';
 import { RequestError } from '@octokit/request-error';
 import { Octokit } from '@octokit/rest';
 import { EtagCache } from './etag-cache.js';
-import { GithubError } from './github.error.js';
+import { GithubError, type GithubErrorKind } from './github.error.js';
 import {
 	classifyFailure,
 	decideRetry,
@@ -36,6 +36,7 @@ export interface GithubClientDependencies {
 	now: () => number;
 	random: () => number;
 	onResponseHeaders: (headers: ResponseHeaders) => void;
+	onFailure?: (kind: GithubErrorKind) => void;
 	fetch?: typeof globalThis.fetch;
 }
 
@@ -122,8 +123,10 @@ export function createGithubClient(credentials: GithubAppCredentials, deps: Gith
 					const wait = isRateLimited(failure.status, failure.headers, failure.message)
 						? rateLimitWaitMs(failure.headers, deps.now(), failure.message)
 						: null;
+					const kind = classifyFailure(failure.status, failure.headers, failure.message);
+					deps.onFailure?.(kind);
 					throw new GithubError({
-						kind: classifyFailure(failure.status, failure.headers, failure.message),
+						kind,
 						route,
 						status: failure.status,
 						retryAfterSeconds: wait === null ? null : Math.ceil(wait / 1000),

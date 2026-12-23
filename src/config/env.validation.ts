@@ -293,6 +293,13 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
 	N8N_SERVICE_TOKEN: string;
 
 	@IsOptional()
+	@Transform(emptyToUndefined)
+	@IsString()
+	@MinLength(32)
+	@DiffersFromBotToken()
+	METRICS_TOKEN?: string;
+
+	@IsOptional()
 	@Transform(toBoolean)
 	@IsBoolean()
 	@OnlyDisabledOutsideProduction()

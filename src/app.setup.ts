@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { raw } from 'express';
 import { Logger } from 'nestjs-pino';
+import { METRICS_ROUTE } from './metrics/metrics.controller.js';
 import { GITHUB_WEBHOOK_BODY_LIMIT, GITHUB_WEBHOOK_ROUTE } from './webhooks/github-webhook.constants.js';
 
 export const GLOBAL_PREFIX = 'api';
@@ -16,7 +17,9 @@ export function configureApp(app: NestExpressApplication): void {
 	app.set('trust proxy', TRUSTED_PROXY_HOPS);
 	app.use(`/${GITHUB_WEBHOOK_ROUTE}`, raw({ type: 'application/json', limit: GITHUB_WEBHOOK_BODY_LIMIT }));
 	app.useBodyParser('json', { limit: JSON_BODY_LIMIT });
-	app.setGlobalPrefix(GLOBAL_PREFIX, { exclude: ['health', GITHUB_WEBHOOK_ROUTE] });
+	app.setGlobalPrefix(GLOBAL_PREFIX, {
+		exclude: ['health', 'health/live', 'health/ready', METRICS_ROUTE, GITHUB_WEBHOOK_ROUTE],
+	});
 	app.useGlobalPipes(
 		new ValidationPipe({
 			whitelist: true,

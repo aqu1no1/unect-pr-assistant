@@ -205,6 +205,8 @@ describe('validateEnv', () => {
 				N8N_SERVICE_TOKEN: validEnv.BOT_BACKEND_SERVICE_TOKEN,
 			},
 		],
+		['METRICS_TOKEN', { ...validEnv, METRICS_TOKEN: 'curto' }],
+		['METRICS_TOKEN', { ...validEnv, METRICS_TOKEN: validEnv.BOT_BACKEND_SERVICE_TOKEN }],
 		['QUEUES_ENABLED', { ...validEnv, QUEUES_ENABLED: 'sim' }],
 		['QUEUES_ENABLED', { ...validEnv, NODE_ENV: 'production', QUEUES_ENABLED: 'false' }],
 		['REDIS_HOST', { ...validEnv, REDIS_HOST: '' }],
