@@ -20,10 +20,6 @@ interface ScopedQuery {
 export class AccessPolicy {
 	constructor(private readonly dataSource: DataSource) {}
 
-	canAccessProject(user: AuthenticatedUser, projectId: string): Promise<boolean> {
-		return this.canAccess(user, ProjectResource.PROJECT, projectId);
-	}
-
 	async canAccess(user: AuthenticatedUser, resource: ProjectResource, resourceId: string): Promise<boolean> {
 		if (user.status !== UserStatus.ACTIVE || !isUuid(resourceId)) {
 			return false;
@@ -44,14 +40,6 @@ export class AccessPolicy {
 			'project.id',
 			user,
 		);
-	}
-
-	async visibleProjectIds(user: AuthenticatedUser): Promise<string[]> {
-		if (user.status !== UserStatus.ACTIVE) {
-			return [];
-		}
-		const projects = await this.visibleProjects(user).select('project.id').orderBy('project.id', 'ASC').getMany();
-		return projects.map((project) => project.id);
 	}
 
 	async canReceivePendingActionNotice(userId: string, pendingActionId: string): Promise<boolean> {

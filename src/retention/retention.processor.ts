@@ -6,9 +6,11 @@ import { Queue } from '@/queues/queue.enum.js';
 import { runJob } from '@/queues/run-job.js';
 import { logFailedJob } from '@/queues/worker-events.js';
 import { RETENTION_HANDLER, type RetentionHandler } from './retention-handler.port.js';
-import { RetentionJob, type RetentionJobData } from './retention-job.enum.js';
+import { RetentionJob, type RetentionJobData } from './enums/retention-job.enum.js';
 
-@Processor(Queue.MAINTENANCE, { concurrency: 1 })
+export const RETENTION_CONCURRENCY = 1;
+
+@Processor(Queue.MAINTENANCE, { concurrency: RETENTION_CONCURRENCY })
 export class RetentionProcessor extends WorkerHost {
 	private readonly logger = new Logger(RetentionProcessor.name);
 

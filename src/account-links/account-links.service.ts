@@ -1,10 +1,11 @@
 import { ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { IsNull, LessThan, MoreThan, QueryFailedError, type DataSource, type Repository } from 'typeorm';
+import { IsNull, LessThan, MoreThan, type DataSource, type Repository } from 'typeorm';
 import { v7 as uuidv7 } from 'uuid';
 import { AuditLog } from '@/audit/entities/audit-log.entity.js';
 import { AuditAction } from '@/audit/enums/audit-action.enum.js';
+import { isUniqueViolation } from '@/common/database-errors.js';
 import type { EnvironmentVariables } from '@/config/env.validation.js';
 import { GITHUB_OAUTH_PORT, type GithubOauthPort } from '@/github/github-oauth.port.js';
 import type { GithubUserRef } from '@/github/github-read.port.js';
@@ -18,7 +19,6 @@ import type { LinkOutcome } from './link-page.js';
 import { createLinkToken, hashLinkToken, isLinkToken } from './link-token.js';
 
 const MINUTE_MS = 60_000;
-const UNIQUE_VIOLATION = '23505';
 
 export interface AccountLinkStart {
 	url: string;
@@ -33,14 +33,6 @@ export interface OauthCallback {
 interface RefusalContext {
 	requestId?: string;
 	userId?: string;
-}
-
-function isUniqueViolation(error: unknown): boolean {
-	if (!(error instanceof QueryFailedError)) {
-		return false;
-	}
-	const cause: unknown = error.driverError;
-	return typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === UNIQUE_VIOLATION;
 }
 
 @Injectable()

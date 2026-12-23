@@ -18,13 +18,7 @@ export interface WorkerDefinition {
 }
 
 function handlerProvider<T>(token: symbol, handler: HandlerProvider<T>): Provider {
-	if ('useExisting' in handler) {
-		return { provide: token, useExisting: handler.useExisting };
-	}
-	if ('useClass' in handler) {
-		return { provide: token, useClass: handler.useClass };
-	}
-	return { provide: token, useValue: handler.useValue };
+	return { provide: token, ...handler };
 }
 
 export function registerWorker<T>(

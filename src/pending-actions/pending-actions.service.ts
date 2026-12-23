@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { In, type DataSource, type EntityManager } from 'typeorm';
 import { v7 as uuidv7 } from 'uuid';
+import { returnedIds } from '@/common/returned-ids.js';
 import { PullRequest } from '@/pull-requests/entities/pull-request.entity.js';
 import { User } from '@/users/entities/user.entity.js';
 import { PendingAction } from './entities/pending-action.entity.js';
@@ -16,10 +17,6 @@ import { reconcilePendingActions, type NewPendingAction } from './rules/reconcil
 interface EmittedEvent {
 	name: (typeof PENDING_ACTION_EVENTS)[keyof typeof PENDING_ACTION_EVENTS];
 	pendingActionId: string;
-}
-
-interface ReturnedId {
-	id: string;
 }
 
 @Injectable()
@@ -99,8 +96,7 @@ export class PendingActionsService {
 			.orIgnore()
 			.returning(['id'])
 			.execute();
-		const rows: ReturnedId[] = result.raw;
-		return rows.map(({ id }) => id);
+		return returnedIds(result);
 	}
 
 	private async resolve(manager: EntityManager, ids: string[]): Promise<string[]> {
@@ -115,8 +111,7 @@ export class PendingActionsService {
 			.andWhere('status = :open', { open: PendingActionStatus.OPEN })
 			.returning(['id'])
 			.execute();
-		const rows: ReturnedId[] = result.raw;
-		return rows.map(({ id }) => id);
+		return returnedIds(result);
 	}
 
 	private async usersByGithubId(manager: EntityManager, actions: NewPendingAction[]): Promise<Map<string, string>> {

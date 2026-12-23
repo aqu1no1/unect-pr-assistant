@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { TELEGRAM_USER_ID } from '@/account-links/dto/telegram-user.dto.js';
+import { TELEGRAM_USER_ID } from '@/auth/telegram-user-id.js';
 
 function telegramUserIdOf(source: unknown): string | null {
 	if (typeof source !== 'object' || source === null || !('telegramUserId' in source)) {

@@ -2,7 +2,8 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import type { Queue as BullQueue } from 'bullmq';
 import { Queue } from '@/queues/queue.enum.js';
-import { RetentionJob, type RetentionJobData } from './retention-job.enum.js';
+import { DISCARD_WHEN_DONE } from '@/queues/job-options.js';
+import { RetentionJob, type RetentionJobData } from './enums/retention-job.enum.js';
 
 export const RETENTION_SCHEDULER_ID = 'retention-purge';
 
@@ -19,7 +20,7 @@ export class RetentionProducer {
 			{
 				name: RetentionJob.PURGE,
 				data: { correlationId: RETENTION_SCHEDULER_ID } satisfies RetentionJobData,
-				opts: { removeOnComplete: true, removeOnFail: true },
+				opts: DISCARD_WHEN_DONE,
 			},
 		);
 	}

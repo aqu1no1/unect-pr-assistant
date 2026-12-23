@@ -1,6 +1,7 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, type Repository } from 'typeorm';
+import { forEachBatch } from '@/common/batches.js';
 import { Notification } from '@/notifications/entities/notification.entity.js';
 import { NotificationStatus } from '@/notifications/enums/notification-status.enum.js';
 import { NotificationsProducer } from '@/notifications/notifications.producer.js';
@@ -9,27 +10,6 @@ import { WebhookEventStatus } from '@/webhooks/enums/webhook-event-status.enum.j
 import { GithubEventsProducer } from '@/webhooks/github-events.producer.js';
 
 export const REHYDRATION_BATCH_SIZE = 500;
-
-const NO_ID = '00000000-0000-0000-0000-000000000000';
-
-async function forEachBatch<T extends { id: string }>(
-	load: (afterId: string) => Promise<T[]>,
-	handle: (row: T) => Promise<void>,
-): Promise<number> {
-	let total = 0;
-	let afterId = NO_ID;
-	for (;;) {
-		const rows = await load(afterId);
-		for (const row of rows) {
-			await handle(row);
-		}
-		total += rows.length;
-		if (rows.length < REHYDRATION_BATCH_SIZE) {
-			return total;
-		}
-		afterId = rows[rows.length - 1].id;
-	}
-}
 
 @Injectable()
 export class QueueRehydrator implements OnApplicationBootstrap {
@@ -48,6 +28,7 @@ export class QueueRehydrator implements OnApplicationBootstrap {
 
 	async rehydrate(): Promise<void> {
 		const webhookEvents = await forEachBatch(
+			REHYDRATION_BATCH_SIZE,
 			(afterId) =>
 				this.webhookEvents.find({
 					where: { status: WebhookEventStatus.RECEIVED, id: MoreThan(afterId) },
@@ -55,9 +36,14 @@ export class QueueRehydrator implements OnApplicationBootstrap {
 					order: { id: 'ASC' },
 					take: REHYDRATION_BATCH_SIZE,
 				}),
-			(event) => this.githubEvents.requeue({ webhookEventId: event.id, deliveryId: event.deliveryId }),
+			async (rows) => {
+				for (const event of rows) {
+					await this.githubEvents.requeue({ webhookEventId: event.id, deliveryId: event.deliveryId });
+				}
+			},
 		);
 		const notifications = await forEachBatch(
+			REHYDRATION_BATCH_SIZE,
 			(afterId) =>
 				this.notifications.find({
 					where: { status: NotificationStatus.PENDING, id: MoreThan(afterId) },
@@ -65,7 +51,11 @@ export class QueueRehydrator implements OnApplicationBootstrap {
 					order: { id: 'ASC' },
 					take: REHYDRATION_BATCH_SIZE,
 				}),
-			(notification) => this.notificationsProducer.requeue(notification.id),
+			async (rows) => {
+				for (const notification of rows) {
+					await this.notificationsProducer.requeue(notification.id);
+				}
+			},
 		);
 		this.logger.log({ webhookEvents, notifications }, 'Filas reidratadas a partir do banco');
 	}

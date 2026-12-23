@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type { Queue as BullQueue } from 'bullmq';
 import { Queue } from '@/queues/queue.enum.js';
 import { requeue } from '@/queues/requeue.js';
+import { DISCARD_WHEN_DONE } from '@/queues/job-options.js';
 import {
 	NotificationJob,
 	type NotificationJobData,
@@ -43,7 +44,7 @@ export class NotificationsProducer {
 			{
 				name: NotificationJob.PLAN,
 				data: { correlationId: PLAN_NOTIFICATIONS_SCHEDULER_ID } satisfies PlanNotificationsJobData,
-				opts: { removeOnComplete: true, removeOnFail: true },
+				opts: DISCARD_WHEN_DONE,
 			},
 		);
 	}

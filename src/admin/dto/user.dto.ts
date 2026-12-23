@@ -1,10 +1,8 @@
 import { IsEnum, IsOptional, IsString, Length, Matches } from 'class-validator';
 import { IsOmittable } from '@/common/validation.js';
-import { GITHUB_LOGIN } from '@/queries/dto/pull-requests-query.dto.js';
+import { GITHUB_ID, GITHUB_LOGIN } from '@/github/github-identifiers.js';
 import { UserRole } from '@/users/enums/user-role.enum.js';
 import { UserStatus } from '@/users/enums/user-status.enum.js';
-
-export const GITHUB_ID = /^[1-9]\d{0,18}$/;
 
 export class CreateUserDto {
 	@IsString()

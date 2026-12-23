@@ -42,6 +42,11 @@ function scopedPullRequests(user: AuthenticatedUser) {
 	return scopeToProjects(query, 'repository.project_id', user).orderBy('pr.id', 'ASC');
 }
 
+async function visibleProjectIds(user: AuthenticatedUser): Promise<string[]> {
+	const projects = await policy.visibleProjects(user).select('project.id').orderBy('project.id', 'ASC').getMany();
+	return projects.map((project) => project.id);
+}
+
 async function rejection(action: Promise<unknown>): Promise<unknown> {
 	return action.then(
 		() => undefined,
@@ -62,7 +67,7 @@ afterAll(async () => {
 
 describe('AccessPolicy — assessor de A e C', () => {
 	it('lista só os projetos com vínculo ativo, sem B nem projeto arquivado', async () => {
-		const ids = await policy.visibleProjectIds(fixture.member);
+		const ids = await visibleProjectIds(fixture.member);
 
 		expect(ids.toSorted()).toEqual([fixture.a.project.id, fixture.c.project.id].toSorted());
 	});
@@ -110,7 +115,9 @@ describe('AccessPolicy — assessor de A e C', () => {
 	});
 
 	it('não acessa projeto arquivado, mesmo com vínculo ativo', async () => {
-		expect(await policy.canAccessProject(fixture.member, fixture.archived.project.id)).toBe(false);
+		expect(await policy.canAccess(fixture.member, ProjectResource.PROJECT, fixture.archived.project.id)).toBe(
+			false,
+		);
 	});
 
 	it('responde igual para projeto proibido e projeto inexistente', async () => {
@@ -138,7 +145,7 @@ describe('AccessPolicy — assessor de A e C', () => {
 
 describe('AccessPolicy — gerente e diretor', () => {
 	it.each(['manager', 'director'] as const)('%s vê todos os projetos ativos', async (key) => {
-		const ids = await policy.visibleProjectIds(fixture[key]);
+		const ids = await visibleProjectIds(fixture[key]);
 
 		expect(ids.toSorted()).toEqual([fixture.a.project.id, fixture.b.project.id, fixture.c.project.id].toSorted());
 	});
@@ -169,14 +176,14 @@ describe('AccessPolicy — revogação', () => {
 		const membership = await saveMembership(dataSource, fixture.b.project, user);
 		const notification = await saveNotification(dataSource, fixture.b.pendingAction, user);
 
-		expect(await policy.canAccessProject(user, fixture.b.project.id)).toBe(true);
-		expect(await policy.visibleProjectIds(user)).toEqual([fixture.b.project.id]);
+		expect(await policy.canAccess(user, ProjectResource.PROJECT, fixture.b.project.id)).toBe(true);
+		expect(await visibleProjectIds(user)).toEqual([fixture.b.project.id]);
 		expect(await policy.canDeliverNotification(notification.id)).toBe(true);
 
 		await endMembership(dataSource, membership);
 
-		expect(await policy.canAccessProject(user, fixture.b.project.id)).toBe(false);
-		expect(await policy.visibleProjectIds(user)).toEqual([]);
+		expect(await policy.canAccess(user, ProjectResource.PROJECT, fixture.b.project.id)).toBe(false);
+		expect(await visibleProjectIds(user)).toEqual([]);
 		expect(await scopedPullRequests(user).getCount()).toBe(0);
 		expect(await policy.canReceivePendingActionNotice(user.id, fixture.b.pendingAction.id)).toBe(false);
 		expect(await policy.canDeliverNotification(notification.id)).toBe(false);
@@ -186,9 +193,9 @@ describe('AccessPolicy — revogação', () => {
 		const inactive = fixture.inactiveMember;
 		const notification = await saveNotification(dataSource, fixture.a.pendingAction, inactive);
 
-		expect(await policy.visibleProjectIds(inactive)).toEqual([]);
+		expect(await visibleProjectIds(inactive)).toEqual([]);
 		expect(await policy.visibleProjects(inactive).getCount()).toBe(0);
-		expect(await policy.canAccessProject(inactive, fixture.a.project.id)).toBe(false);
+		expect(await policy.canAccess(inactive, ProjectResource.PROJECT, fixture.a.project.id)).toBe(false);
 		expect(await policy.canReceivePendingActionNotice(inactive.id, fixture.a.pendingAction.id)).toBe(false);
 		expect(await policy.canDeliverNotification(notification.id)).toBe(false);
 	});
@@ -201,18 +208,18 @@ describe('AccessPolicy — revogação', () => {
 		await dataSource.getRepository(User).update({ id: manager.id }, { status: UserStatus.INACTIVE });
 
 		expect(manager.status).toBe(UserStatus.ACTIVE);
-		expect(await policy.canAccessProject(manager, fixture.b.project.id)).toBe(false);
+		expect(await policy.canAccess(manager, ProjectResource.PROJECT, fixture.b.project.id)).toBe(false);
 		expect(await scopedPullRequests(manager).getCount()).toBe(0);
 		expect(await policy.canDeliverNotification(notification.id)).toBe(false);
 	});
 
 	it('rebaixar gestor a assessor tira a visão global na hora', async () => {
 		const user = toAuthenticated(await saveUser(dataSource, UserRole.PROJECT_DIRECTOR));
-		expect(await policy.canAccessProject(user, fixture.b.project.id)).toBe(true);
+		expect(await policy.canAccess(user, ProjectResource.PROJECT, fixture.b.project.id)).toBe(true);
 
 		await dataSource.getRepository(User).update({ id: user.id }, { role: UserRole.MEMBER });
 
-		expect(await policy.canAccessProject(user, fixture.b.project.id)).toBe(false);
+		expect(await policy.canAccess(user, ProjectResource.PROJECT, fixture.b.project.id)).toBe(false);
 	});
 
 	it('nega aviso para notificação ou pendência inexistente', async () => {
