@@ -262,13 +262,13 @@ jobs:
           trap 'stack smoke logs --no-color | tail -50; stack smoke down -v; stack restore down -v' EXIT
 
           stack smoke up -d --wait
-          curl -fsk https://localhost:8443/health/ready | grep -q '"status":"ok"'
+          grep -q '"status":"ok"' <<< "$(curl -fsk https://localhost:8443/health/ready)"
           test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost:8080/health/live)" = "301 https://localhost:8443/health/live"
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:8443/metrics)" = 404
           for path in /Metrics /metrics/ //metrics /METRICS/x; do
             test "$(curl -sk --path-as-is -o /dev/null -w '%{http_code}' "https://localhost:8443$path")" = 404
           done
-          curl -sk -D - -o /dev/null https://localhost:8443/health/live | grep -qi "^content-security-policy: default-src 'none'"
+          grep -qi "^content-security-policy: default-src 'none'" <<< "$(curl -sk -D - -o /dev/null https://localhost:8443/health/live)"
 
           psql_in smoke "INSERT INTO projects (id, name) VALUES (gen_random_uuid(), 'Projeto do backup')"
           stack smoke exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner' > "$work/backup.dump"
@@ -276,7 +276,7 @@ jobs:
           stack restore up -d --wait postgres
           stack restore exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < "$work/backup.dump"
           test "$(psql_in restore "SELECT name FROM projects")" = "Projeto do backup"
-          stack restore run --rm migrate | grep -q "No migrations are pending"
+          grep -q "No migrations are pending" <<< "$(stack restore run --rm migrate)"
 
       - name: Scan image
         uses: aquasecurity/trivy-action@v0.36.0
