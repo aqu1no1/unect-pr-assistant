@@ -87,6 +87,7 @@ Todo PR adiciona uma linha em `[Unreleased]` na seção adequada (`Added`, `Chan
 ### Fixed
 
 - No boot, a reidratação reenfileira também notificações `PENDING` e eventos `RECEIVED` cujo job já tinha esgotado as tentativas. Antes, o job com falha guardado no BullMQ bloqueava o novo, e o trabalho ficava parado para sempre. (#51)
+- Depois de uma noite ou fim de semana saíam dois lembretes seguidos da mesma pendência. Agora o próximo lembrete conta `NOTIFICATION_REMINDER_HOURS` desde o último lembrete planejado. (#47)
 - Depois de um `304` do GitHub, os check runs voltavam vazios: o cache de ETag guardava o corpo que a paginação altera. Isso escondia a pendência de merge enquanto os checks não mudavam. (#45)
 
 ### Removed

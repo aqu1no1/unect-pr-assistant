@@ -21,10 +21,22 @@ describe('reminderSequence', () => {
 		expect(reminderSequence(review, new Date('2026-12-21T17:59:00-03:00'), settings)).toBeNull();
 	});
 
-	it('lembra uma vez no vencimento e no máximo uma vez por intervalo depois', () => {
+	it('lembra no vencimento e depois só quando passa o intervalo desde o último lembrete', () => {
+		const first = { count: 1, lastAt: new Date('2026-12-21T18:00:00-03:00') };
+
 		expect(reminderSequence(review, new Date('2026-12-21T18:00:00-03:00'), settings)).toBe(1);
-		expect(reminderSequence(review, new Date('2026-12-22T17:59:00-03:00'), settings)).toBe(1);
-		expect(reminderSequence(review, new Date('2026-12-22T18:00:00-03:00'), settings)).toBe(2);
+		expect(reminderSequence(review, new Date('2026-12-22T17:59:00-03:00'), settings, first)).toBeNull();
+		expect(reminderSequence(review, new Date('2026-12-22T18:00:00-03:00'), settings, first)).toBe(2);
+	});
+
+	it('não manda dois lembretes seguidos depois de um fim de semana', () => {
+		const thursday = { type: PendingActionType.REVIEW, pendingSince: new Date('2026-12-17T09:00:00-03:00') };
+		const friday = { count: 1, lastAt: new Date('2026-12-18T10:00:00-03:00') };
+		const monday = { count: 2, lastAt: new Date('2026-12-21T09:00:00-03:00') };
+
+		expect(reminderSequence(thursday, new Date('2026-12-21T09:00:00-03:00'), settings, friday)).toBe(2);
+		expect(reminderSequence(thursday, new Date('2026-12-21T10:00:00-03:00'), settings, monday)).toBeNull();
+		expect(reminderSequence(thursday, new Date('2026-12-22T09:00:00-03:00'), settings, monday)).toBe(3);
 	});
 
 	it('usa o prazo do tipo da pendência', () => {

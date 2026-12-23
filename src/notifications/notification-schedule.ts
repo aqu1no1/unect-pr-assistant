@@ -32,12 +32,27 @@ export interface ScheduledAction {
 	pendingSince: Date;
 }
 
-export function reminderSequence(action: ScheduledAction, now: Date, settings: NotificationSettings): number | null {
+export interface ReminderHistory {
+	count: number;
+	lastAt: Date | null;
+}
+
+export const NO_REMINDERS: ReminderHistory = { count: 0, lastAt: null };
+
+export function reminderSequence(
+	action: ScheduledAction,
+	now: Date,
+	settings: NotificationSettings,
+	history: ReminderHistory = NO_REMINDERS,
+): number | null {
 	const deadline = addBusinessHours(action.pendingSince, settings.slaHours[action.type], settings.calendar);
 	if (now < deadline) {
 		return null;
 	}
-	return 1 + Math.floor((now.getTime() - deadline.getTime()) / (settings.reminderHours * HOUR_MS));
+	if (history.lastAt !== null && now.getTime() - history.lastAt.getTime() < settings.reminderHours * HOUR_MS) {
+		return null;
+	}
+	return history.count + 1;
 }
 
 export function isEscalated(action: ScheduledAction, now: Date, settings: NotificationSettings): boolean {

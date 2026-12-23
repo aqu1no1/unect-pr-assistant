@@ -15,7 +15,9 @@ import { NotificationKind } from './enums/notification-kind.enum.js';
 import {
 	isEscalated,
 	notificationDedupKey,
+	NO_REMINDERS,
 	reminderSequence,
+	type ReminderHistory,
 	type NotificationSettings,
 } from './notification-schedule.js';
 import { NOTIFICATION_SETTINGS } from './notification-settings.js';
@@ -36,6 +38,12 @@ interface Planned {
 
 interface InsertedId {
 	id: string;
+}
+
+interface ReminderHistoryRow {
+	pendingActionId: string;
+	count: string;
+	lastAt: Date | string;
 }
 
 const PLANNED_COLUMNS = {
@@ -93,8 +101,12 @@ export class NotificationPlanner {
 				order: { id: 'ASC' },
 				take: PLANNING_BATCH_SIZE,
 			});
+			const histories = await this.reminderHistories(actions.map((action) => action.id));
 			for (const action of actions) {
-				planned += await this.save(await this.dueFor(action, managers, now), now);
+				planned += await this.save(
+					await this.dueFor(action, managers, now, histories.get(action.id) ?? NO_REMINDERS),
+					now,
+				);
 			}
 			if (actions.length < PLANNING_BATCH_SIZE) {
 				break;
@@ -105,10 +117,36 @@ export class NotificationPlanner {
 		return planned;
 	}
 
-	private async dueFor(action: PlannedAction, managers: string[], now: Date): Promise<Planned[]> {
+	private async reminderHistories(pendingActionIds: string[]): Promise<Map<string, ReminderHistory>> {
+		const histories = new Map<string, ReminderHistory>();
+		if (pendingActionIds.length === 0) {
+			return histories;
+		}
+		const rows: ReminderHistoryRow[] = await this.dataSource
+			.getRepository(Notification)
+			.createQueryBuilder('notification')
+			.select('notification.pending_action_id', 'pendingActionId')
+			.addSelect("MAX(CAST(split_part(notification.dedup_key, ':reminder-', 2) AS integer))", 'count')
+			.addSelect('MAX(notification.created_at)', 'lastAt')
+			.where('notification.pending_action_id IN (:...pendingActionIds)', { pendingActionIds })
+			.andWhere('notification.kind = :kind', { kind: NotificationKind.REMINDER })
+			.groupBy('notification.pending_action_id')
+			.getRawMany();
+		for (const row of rows) {
+			histories.set(row.pendingActionId, { count: Number(row.count), lastAt: new Date(row.lastAt) });
+		}
+		return histories;
+	}
+
+	private async dueFor(
+		action: PlannedAction,
+		managers: string[],
+		now: Date,
+		history: ReminderHistory,
+	): Promise<Planned[]> {
 		const due: Planned[] = [];
 		const recipient = this.individualRecipient(action);
-		const sequence = reminderSequence(action, now, this.settings);
+		const sequence = reminderSequence(action, now, this.settings, history);
 		if (recipient !== null && sequence !== null && (await this.canReceive(recipient, action.id))) {
 			due.push({
 				pendingActionId: action.id,
@@ -158,7 +196,7 @@ export class NotificationPlanner {
 			.getRepository(Notification)
 			.createQueryBuilder()
 			.insert()
-			.values(planned.map((notification) => ({ id: uuidv7(), ...notification })))
+			.values(planned.map((notification) => ({ id: uuidv7(), ...notification, createdAt: now })))
 			.orIgnore()
 			.returning(['id'])
 			.execute();
