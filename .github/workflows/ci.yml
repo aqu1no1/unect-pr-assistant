@@ -263,7 +263,7 @@ jobs:
 
           stack smoke up -d --wait
           curl -fsk https://localhost:8443/health/ready | grep -q '"status":"ok"'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health/live)" = 301
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost:8080/health/live)" = "301 https://localhost:8443/health/live"
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:8443/metrics)" = 404
           for path in /Metrics /metrics/ //metrics /METRICS/x; do
             test "$(curl -sk --path-as-is -o /dev/null -w '%{http_code}' "https://localhost:8443$path")" = 404
